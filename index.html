@@ -45,9 +45,9 @@ window.RANTERU_BOOT_HASH = location.hash;
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-rt=light]{color-scheme:light}:root[data-rt=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);height:calc(100% + var(--vfix,0px));overflow:hidden}
+html{background:var(--bg);height:calc(100% + var(--vfix,0px) + var(--ext,0px));overflow:hidden}
 #scr{height:100%;overflow-y:auto;overflow-x:clip;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
-#zb{padding-bottom:calc(122px + var(--dy,14px) + env(safe-area-inset-bottom))}
+#zb{padding-bottom:calc(122px + var(--dyp,14px) + env(safe-area-inset-bottom))}
 body{margin:0;background:radial-gradient(70% 40% at 100% 0%,light-dark(rgba(228,138,200,.12),rgba(161,124,236,.10)),transparent 70%),radial-gradient(60% 40% at 0% 100%,light-dark(rgba(110,143,243,.10),rgba(110,143,243,.08)),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.5 "Nunito Sans","Noto Sans JP",system-ui,sans-serif;overflow:hidden;height:100%;min-height:100%}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -600,7 +600,7 @@ html.gated #scr{visibility:hidden}
  </div>
  <div class="card">
   <div class="ch" style="margin:0 0 4px"><h2>メニューの位置</h2><span class="r">この端末だけ</span></div>
-  <div class="dockrow"><div class="lbl"><label for="dockY">下からの距離</label><output id="dockYv">14px</output></div><input type="range" id="dockY" min="0" max="80" step="2" value="14"></div>
+  <div class="dockrow"><div class="lbl"><label for="dockY">下からの距離</label><output id="dockYv">14px</output></div><input type="range" id="dockY" min="-120" max="80" step="2" value="14"></div>
   <div class="dockrow"><div class="lbl"><label for="dockX">左右の余白</label><output id="dockXv">14px</output></div><input type="range" id="dockX" min="0" max="40" step="2" value="14"></div>
   <div class="presets" id="dockPre" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-y="0" data-x="0">下にぴったり</button><button type="button" data-y="14" data-x="14">標準</button><button type="button" data-y="40" data-x="22">高め</button></div>
  </div>
@@ -869,9 +869,9 @@ try{applyZoom(pget(ZK)||100,false)}catch(e){applyZoom(100,false)}
 /* floating dock position (per device) */
 const DK='ranteru-dock';
 function applyDock(y,x,save){
- y=Math.max(0,Math.min(80,Math.round(Number(y))));if(!Number.isFinite(y))y=14;
+ y=Math.round(Number(y));if(!Number.isFinite(y))y=14;y=Math.max(-120,Math.min(80,y));
  x=Math.max(0,Math.min(40,Math.round(Number(x))));if(!Number.isFinite(x))x=14;
- const r=document.documentElement.style;r.setProperty('--dy',y+'px');r.setProperty('--dx',x+'px');
+ const r=document.documentElement.style;r.setProperty('--dy',y+'px');r.setProperty('--dyp',Math.max(0,y)+'px');r.setProperty('--ext',Math.max(0,-y)+'px');r.setProperty('--dx',x+'px');
  $('#dockY').value=y;$('#dockX').value=x;$('#dockYv').textContent=y+'px';$('#dockXv').textContent=x+'px';
  for(const b of $$('#dockPre button'))b.setAttribute('aria-pressed',String(Number(b.dataset.y)===y&&Number(b.dataset.x)===x));
  if(save)try{pset(DK,JSON.stringify({y,x}))}catch(e){}
