@@ -20,8 +20,8 @@
    Leave them empty to try the app on this device only (no login, no sharing).
    =================================================================== */
 window.RANTERU_CONFIG = {
-  SUPABASE_URL: 'https://fhqbwovpvrsnvkuixewv.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_JEO1MJt1PoRXeZ-Eaq7zJA_Zd4YSaJz'
+  SUPABASE_URL: '',
+  SUPABASE_ANON_KEY: ''
 };
 window.RANTERU_BOOT_HASH = location.hash;
 </script>
@@ -425,11 +425,30 @@ html.gated #scr{visibility:hidden}
 .acrow .btn{min-height:36px;padding:0 14px;font-size:13px}
 #acctBox{margin-top:12px}
 .imp input[type=file]{display:block;width:100%;font-size:14px;margin:6px 0 0}
+.pseg.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px;width:min(270px,70%)}
+.pseg.many button{border-radius:14px}
+.tlist{display:grid;gap:8px;margin:12px auto 2px;max-width:340px}
+.tline{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border-radius:16px;padding:8px 12px;font-size:14px}
+.tline .av{width:30px;height:30px;font-size:13px}
+.tline b{max-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tline em{margin-left:auto;font:800 15px var(--num);font-style:normal}
+.cntrow{display:flex;align-items:center;gap:12px;padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.cntrow .lbl{flex:1;min-width:0}
+.cntrow .lbl b{display:block}
+.cntrow .lbl small{color:var(--mut);font-size:12px}
+.cntrow .scale{flex:none;gap:10px}
+.cntrow output{min-width:3.2em;text-align:center;font:800 17px var(--num)}
+.cntrow .sbtn[disabled]{opacity:.35}
+.langseg{width:min(220px,58%)}
+.glang{display:flex;justify-content:center;gap:6px;margin:0 0 10px}
+.glang button{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.glang button[aria-pressed=true]{background:#fff;color:var(--c2,#8a7cf0)}
 </style>
 </head>
 <body>
 <div id="gate" hidden>
  <div class="gbox">
+  <div class="glang" role="group" aria-label="Language"><button type="button" data-lang="ja" aria-pressed="true">日本語</button><button type="button" data-lang="en" aria-pressed="false">English</button></div>
   <div class="glogo"><span class="logo"><i>R</i>Ranteru</span><p>ふたりの家計簿</p></div>
   <form class="gcard" data-g="in" id="gIn" novalidate>
    <div class="gseg" id="gTabs"><button type="button" data-t="in" aria-pressed="true">ログイン</button><button type="button" data-t="up" aria-pressed="false">新規登録</button></div>
@@ -441,7 +460,7 @@ html.gated #scr{visibility:hidden}
   </form>
   <div class="gcard" data-g="hh" hidden>
    <h3>家計簿をはじめる</h3>
-   <p class="gtxt">どちらかひとりが新しい家計簿を作り、表示される<b>招待コード</b>をもうひとりに伝えてください。</p>
+   <p class="gtxt" data-th>ひとりが新しい家計簿を作り、表示される<b>招待コード</b>をいっしょに使う人に伝えてください。ひとりで使うときは、作るだけで始められます。</p>
    <button type="button" class="btn pri gwide" id="hhNew">新しい家計簿を作る</button>
    <div class="gor">または</div>
    <label>招待コード<input id="hhCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="12"></label>
@@ -507,14 +526,14 @@ html.gated #scr{visibility:hidden}
     <div class="cgrid" id="cats"></div>
     <div class="inline" id="newCatRow" hidden><input id="newCat" maxlength="20" placeholder="新しいカテゴリー名" aria-label="新しいカテゴリー名"><button type="button" class="btn" id="newCatAdd">追加</button></div>
    </div>
-   <div class="row xo"><span class="lb">区分</span><div class="pseg share" id="share"><button type="button" data-v="shared" aria-pressed="true">共有</button><button type="button" data-v="personal" aria-pressed="false">個人</button></div></div>
-   <div class="row"><span class="lb" id="payerL">支払った人</span><div class="pseg" id="payer"></div></div>
+   <div class="row xo" id="shareRow"><span class="lb">区分</span><div class="pseg share" id="share"><button type="button" data-v="shared" aria-pressed="true">共有</button><button type="button" data-v="personal" aria-pressed="false">個人</button></div></div>
+   <div class="row" id="payerRow"><span class="lb" id="payerL">支払った人</span><div class="pseg" id="payer"></div></div>
    <label class="row xo"><span class="lb">支払方法</span><select id="method"></select><i class="chev"></i></label>
    <label class="row"><span class="lb">メモ</span><input id="memo" maxlength="100" placeholder="品目やお店"></label>
    <label class="row"><span class="lb">日付</span><input type="date" id="date"></label>
   </div>
-  <details class="adv xo" id="ratioBox"><summary>共有の負担割合（いまは <span id="ratioSum">半分ずつ</span>）</summary>
-   <div class="card flush" style="margin-top:6px"><label class="row"><span class="lb" id="ratioA">A の負担</span><input type="number" id="ratio" min="0" max="100" step="1" value="50" aria-label="負担割合"><span>%</span></label><div class="row"><span class="lb" id="ratioBn">B の負担</span><span class="val" id="ratioB">50%</span></div></div>
+  <details class="adv xo" id="ratioBox"><summary id="ratioSumm"></summary>
+   <div class="card flush" style="margin-top:6px" id="ratioCard"></div>
   </details>
   <button type="submit" class="save" id="saveBtn">保存</button>
   <p class="note" id="formNote"></p>
@@ -553,7 +572,7 @@ html.gated #scr{visibility:hidden}
  <button type="button" class="dark" id="settlePill"></button>
  <div class="ch"><h2>カレンダー</h2><span class="r" id="calNote"></span></div>
  <div class="card flush">
-  <div class="wk"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+  <div class="wk" data-th><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
   <div class="days" id="days"></div>
  </div>
  <div class="ch"><h2 id="listTitle">記録</h2><button type="button" class="clear" id="clearDay" hidden>月全体を表示</button></div>
@@ -572,12 +591,12 @@ html.gated #scr{visibility:hidden}
   <div class="ch"><h2>カテゴリー別</h2><span class="r">合計 <b id="catTotal">¥0</b></span></div>
   <div id="catList"></div>
   <div class="card" id="trendCard"><div class="ch" style="margin:0"><h2>月ごとの推移</h2></div><div class="trend" id="trend"></div>
-   <div class="legend"><span><i class="s-sh"></i>共有</span><span><i class="s-pe"></i>個人</span><span><i style="border-top:2px dashed var(--green);height:0;width:14px;border-radius:0"></i>収入</span></div></div>
+   <div class="legend"><span id="trendLeg"><i class="s-sh"></i>共有 <i class="s-pe" style="margin-left:10px"></i>個人</span><span><i style="border-top:2px dashed var(--green);height:0;width:14px;border-radius:0"></i>収入</span></div></div>
  </div>
  <div id="g-sav" hidden>
   <div class="settle" id="savHero"></div>
-  <div class="card"><div class="ch" style="margin:0 0 6px"><h2>貯金残高の推移</h2><span class="r">ふたりの合計</span></div><svg class="savline" id="savLine" viewBox="0 0 340 170" role="img" aria-label="貯金残高の推移"></svg></div>
-  <div class="ch"><h2>だれの貯金か</h2><span class="r" id="savWhoNote"></span></div>
+  <div class="card"><div class="ch" style="margin:0 0 6px"><h2>貯金残高の推移</h2><span class="r" id="savLineNote"></span></div><svg class="savline" id="savLine" viewBox="0 0 340 170" role="img" aria-label="貯金残高の推移"></svg></div>
+  <div class="ch" id="savWhoHead"><h2>だれの貯金か</h2><span class="r" id="savWhoNote"></span></div>
   <div class="savwho" id="savWho"></div>
   <div class="ch"><h2>今月の貯金の記録</h2></div>
   <div class="card flush" id="savList"></div>
@@ -586,7 +605,7 @@ html.gated #scr{visibility:hidden}
  <div id="g-settle" hidden>
   <div class="settle" id="hero"></div>
   <div id="mathBox"></div>
-  <div class="ch"><h2>ふたりの内訳</h2></div>
+  <div class="ch"><h2 id="peopleHead">ふたりの内訳</h2></div>
   <div class="card flush"><div class="scroll"><table id="people"></table></div></div>
  </div>
 </section>
@@ -607,7 +626,9 @@ html.gated #scr{visibility:hidden}
  </div>
  <div class="card"><div class="trow"><span><b>テーマ</b><small id="themeNote">ライト</small></span>
   <button type="button" class="tsw" id="themeSw" role="switch" aria-checked="false" aria-label="ダークモード"><i></i><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></div></div>
- <div class="ch"><h2>ふたりの名前</h2></div>
+ <div class="card"><div class="trow"><span data-th><b>言語</b><small>Language</small></span>
+  <div class="pseg langseg" id="langSeg"><button type="button" data-lang="ja" aria-pressed="true">日本語</button><button type="button" data-lang="en" aria-pressed="false">English</button></div></div></div>
+ <div class="ch"><h2>人数と名前</h2><span class="r">ひとり〜8人</span></div>
  <div class="card" id="peopleSet"></div>
  <div class="ch"><h2>支出のカテゴリー</h2></div>
  <div class="card"><div class="taglist" id="lExp"></div><div class="inline"><input id="iExp" maxlength="20" placeholder="カテゴリーを追加" aria-label="支出のカテゴリーを追加"><button type="button" class="btn" data-add="expCats">追加</button></div></div>
@@ -665,7 +686,7 @@ html.gated #scr{visibility:hidden}
  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="yrTitle">
   <div class="dlghd"><h2 id="yrTitle">年間の貯金</h2><button type="button" class="xbtn" id="yrClose" aria-label="閉じる">×</button></div>
   <div class="yrnav"><button type="button" class="sbtn" id="yrPrev" aria-label="前の年">‹</button><b id="yrLabel" class="num"></b><button type="button" class="sbtn" id="yrNext" aria-label="次の年">›</button></div>
-  <label class="msel"><span class="tile" id="yrIc"></span><select id="yrMode" aria-label="だれの貯金"></select><small>だれの貯金</small><i class="chev dn"></i></label>
+  <label class="msel" id="yrModeWrap"><span class="tile" id="yrIc"></span><select id="yrMode" aria-label="だれの貯金"></select><small>だれの貯金</small><i class="chev dn"></i></label>
   <div class="yrsum" id="yrSum"></div>
   <svg class="yrchart" id="yrChart" viewBox="0 0 340 210" role="img" aria-label="月ごとの貯金"></svg>
   <div class="legend"><span><i style="background:#3cb98a"></i>その月の貯金</span><span><i style="background:var(--red)"></i>マイナス</span><span><i style="background:var(--c2);height:3px;border-radius:2px"></i>残高</span></div>
@@ -681,51 +702,95 @@ const pad=n=>String(n).padStart(2,'0');
 const ymOf=d=>String(d||'').slice(0,7);
 const shiftM=(m,k)=>{let[y,mo]=m.split('-').map(Number);mo+=k;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}return y+'-'+pad(mo)};
 const SAV='貯金';
+/* people in a household: A, B, C … (one person up to eight) */
+const KEYS=['A','B','C','D','E','F','G','H'];
 const isSav=t=>t&&t.kind==='exp'&&t.cat===SAV;
 const ratioOf=t=>{const r=Number(t.ratioA);return Number.isFinite(r)&&r>=0&&r<=100?r:50};
-function settle(list){
- let shared=0,paidA=0,paidB=0,respA=0;
+const payerOf=t=>KEYS.includes(t&&t.payer)?t.payer:'A';
+/* who carries a shared expense, as {person: fraction}.
+   split = weights per person (saved when the household is not two people), ratioA = A's percent (two people, as before) */
+function shareMap(t){
+ const s=t&&t.split;
+ if(s&&typeof s==='object'){let sum=0;const o={};for(const[k,v]of Object.entries(s)){const n=Number(v);if(KEYS.includes(k)&&Number.isFinite(n)&&n>0){o[k]=n;sum+=n}}if(sum>0){for(const k in o)o[k]/=sum;return o}}
+ const r=ratioOf(t)/100;return {A:r,B:1-r};
+}
+/* round parts so they add up to the whole (largest remainder; ties go to the earlier person) */
+function splitRound(total,parts,order){
+ const ks=order.filter(k=>k in parts),fl={};let rest=total;
+ for(const k of ks){fl[k]=Math.floor(parts[k]+1e-7);rest-=fl[k]}
+ const fr=k=>parts[k]-fl[k],ord=ks.slice().sort((a,b)=>fr(b)-fr(a)||ks.indexOf(a)-ks.indexOf(b));
+ for(let i=0;rest>0&&ord.length;i=(i+1)%ord.length){fl[ord[i]]++;rest--}
+ for(let i=0;rest<0&&ord.length;i=(i+1)%ord.length){if(fl[ord[ord.length-1-i]]>0){fl[ord[ord.length-1-i]]--;rest++}}
+ return fl;
+}
+/* who pays whom so that everyone ends up even (fewest payments, largest first) */
+function settleTransfers(bal,ks){
+ const d=ks.filter(k=>bal[k]<0).map(k=>({k,v:-bal[k]})),c=ks.filter(k=>bal[k]>0).map(k=>({k,v:bal[k]})),out=[];
+ d.sort((a,b)=>b.v-a.v);c.sort((a,b)=>b.v-a.v);
+ let i=0,j=0;
+ while(i<d.length&&j<c.length){const m=Math.min(d[i].v,c[j].v);if(m>0)out.push({from:d[i].k,to:c[j].k,amount:m});d[i].v-=m;c[j].v-=m;if(!d[i].v)i++;if(!c[j].v)j++}
+ return out;
+}
+function settle(list,keys){
+ const ks=[...(keys||['A','B'])],add=k=>{if(!ks.includes(k))ks.push(k)};
+ let shared=0;const paid={},resp={};
  for(const t of list){
   if(t.kind!=='exp'||t.share!=='shared'||isSav(t))continue;
-  const a=Number(t.amount)||0;
-  shared+=a;respA+=a*ratioOf(t)/100;
-  if(t.payer==='A')paidA+=a;else paidB+=a;
+  const a=Number(t.amount)||0,p=payerOf(t);
+  shared+=a;add(p);paid[p]=(paid[p]||0)+a;
+  for(const[k,f]of Object.entries(shareMap(t)))if(f>0){add(k);resp[k]=(resp[k]||0)+a*f}
  }
- const rA=Math.round(respA),bal=paidA-rA;
- return {shared,paidA,paidB,respA:rA,respB:shared-rA,bal,
-  from:bal>0?'B':bal<0?'A':null,to:bal>0?'A':bal<0?'B':null,amount:Math.abs(bal)};
+ ks.sort((a,b)=>KEYS.indexOf(a)-KEYS.indexOf(b));
+ const R=splitRound(shared,Object.fromEntries(ks.map(k=>[k,resp[k]||0])),ks),P={},bal={};
+ for(const k of ks){P[k]=paid[k]||0;bal[k]=P[k]-(R[k]||0)}
+ const transfers=settleTransfers(bal,ks),f=transfers[0]||null;
+ return {shared,keys:ks,paid:P,resp:R,bal,transfers,
+  paidA:P.A||0,paidB:P.B||0,respA:R.A||0,respB:R.B||0,
+  from:f?f.from:null,to:f?f.to:null,amount:transfers.reduce((s,x)=>s+x.amount,0)};
 }
 function summary(list){
- const s={inc:0,exp:0,shared:0,personal:0,sav:0,savShared:0,cats:{},icats:{},A:{inc:0,sharedPaid:0,personal:0,sav:0,savSharedPaid:0},B:{inc:0,sharedPaid:0,personal:0,sav:0,savSharedPaid:0}};
+ const s={inc:0,exp:0,shared:0,personal:0,sav:0,savShared:0,cats:{},icats:{}};
+ const P=p=>s[p]||(s[p]={inc:0,sharedPaid:0,personal:0,sav:0,savSharedPaid:0});P('A');P('B');
  for(const t of list){
-  const a=Number(t.amount)||0,p=t.payer==='B'?'B':'A';
-  if(t.kind==='inc'){s.inc+=a;s[p].inc+=a;s.icats[t.cat]=(s.icats[t.cat]||0)+a;continue}
-  if(isSav(t)){s.sav+=a;if(t.share==='shared'){s.savShared+=a;s[p].savSharedPaid+=a}else s[p].sav+=a;continue}
+  const a=Number(t.amount)||0,p=P(payerOf(t));
+  if(t.kind==='inc'){s.inc+=a;p.inc+=a;s.icats[t.cat]=(s.icats[t.cat]||0)+a;continue}
+  if(isSav(t)){s.sav+=a;if(t.share==='shared'){s.savShared+=a;p.savSharedPaid+=a}else p.sav+=a;continue}
   s.exp+=a;
   const c=s.cats[t.cat]||(s.cats[t.cat]={shared:0,personal:0,total:0});
-  if(t.share==='shared'){s.shared+=a;c.shared+=a;s[p].sharedPaid+=a}else{s.personal+=a;c.personal+=a;s[p].personal+=a}
+  if(t.share==='shared'){s.shared+=a;c.shared+=a;p.sharedPaid+=a}else{s.personal+=a;c.personal+=a;p.personal+=a}
   c.total+=a;
  }
  return s;
 }
 /* savings for one month. 貯金 entries are deposits; money left over (income minus spending) also counts.
-   shared: 共有 deposits only. A / B: own income - own 個人 spending - own share of 共有 spending - 共有 deposits they paid.
-   all: income - spending. A + B + shared = all. */
-function savingsMonth(list){
- const s=summary(list),st=settle(list),r={};
+   shared: 共有 deposits only. each person: own income - own 個人 spending - own share of 共有 spending - 共有 deposits they paid.
+   all: income - spending. everyone + shared = all. */
+function savingsMonth(list,keys){
+ const s=summary(list),st=settle(list,keys),r={},Z={inc:0,personal:0,sav:0,savSharedPaid:0};
  r.shared={dep:s.savShared,left:0};
- for(const x of ['A','B']){const P=s[x],tot=P.inc-P.personal-(x==='A'?st.respA:st.respB)-P.savSharedPaid;r[x]={dep:P.sav,left:tot-P.sav}}
+ for(const x of KEYS){const P=s[x]||Z,tot=P.inc-P.personal-(st.resp[x]||0)-P.savSharedPaid;r[x]={dep:P.sav,left:tot-P.sav}}
  r.all={dep:s.sav,left:s.inc-s.exp-s.sav};
  for(const k of Object.keys(r))r[k].total=r[k].dep+r[k].left;
  return r;
 }
 /* budget status for one category: budget b, spent act */
 function budLine(b,act){b=Number(b)||0;act=Number(act)||0;return{budget:b,spent:act,left:b-act,over:b>0&&act>b,pct:b?act/b*100:0}}
+/* English names for the built-in categories and payment methods (stored names stay Japanese) */
+const DEFL={'食費':'Food','日用品':'Daily goods','住居費':'Housing','水道光熱費':'Utilities','通信費':'Phone & internet','交通費':'Transport','外食':'Eating out','医療':'Medical','娯楽':'Fun','衣服':'Clothes','その他':'Other','貯金':'Savings','給与':'Salary','賞与':'Bonus','副収入':'Side income','現金':'Cash','クレジットカード':'Credit card','電子マネー':'E-money','口座振替':'Direct debit','銀行振込':'Bank transfer','未分類':'Uncategorized'};
+const unDefl=s=>{for(const[j,e]of Object.entries(DEFL))if(e.toLowerCase()===String(s).toLowerCase())return j;return s};
 const csvCell=v=>{let x=String(v??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return /[",\r\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
-function toCSV(list,names){
- const head=['種別','日付','金額','カテゴリー','メモ','支払方法','支払った人／受け取った人','区分','負担割合（'+names.A+'）','通貨','外貨の金額','レート'];
- const rows=list.map(t=>[t.kind==='inc'?'収入':isSav(t)?'貯金':'支出',t.date,Number(t.amount)||0,t.cat,t.memo,t.kind==='inc'?'':t.method,names[t.payer]||t.payer,t.kind==='inc'?'':(t.share==='shared'?'共有':'個人'),t.kind==='exp'&&t.share==='shared'?ratioOf(t)+'%':'',t.fx?t.fx.cur:'JPY',t.fx?t.fx.amt:'',t.fx?t.fx.rate:'']);
- return '﻿'+[head,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+const CSVH={ja:['種別','日付','金額','カテゴリー','メモ','支払方法','支払った人／受け取った人','区分','負担割合（{A}）','通貨','外貨の金額','レート','負担の内訳'],
+ en:['Type','Date','Amount','Category','Memo','Payment method','Paid / received by','Shared or personal','Split ({A})','Currency','Foreign amount','Rate','Split detail']};
+const CSVV={ja:{inc:'収入',exp:'支出',sav:'貯金',shared:'共有',personal:'個人'},en:{inc:'Income',exp:'Expense',sav:'Savings',shared:'Shared',personal:'Personal'}};
+function toCSV(list,names,lang){
+ const en=lang==='en',H=CSVH[en?'en':'ja'].map(h=>h.replace('{A}',names.A)),V=CSVV[en?'en':'ja'],lb=x=>en&&DEFL[x]?DEFL[x]:x;
+ const pct=f=>Math.round(f*10000)/100;
+ const rows=list.map(t=>{
+  const inc=t.kind==='inc',sh=t.kind==='exp'&&t.share==='shared',m=sh?shareMap(t):null;
+  return [inc?V.inc:isSav(t)?V.sav:V.exp,t.date,Number(t.amount)||0,lb(t.cat),t.memo,inc?'':lb(t.method),names[t.payer]||t.payer,inc?'':(t.share==='shared'?V.shared:V.personal),sh?pct(m.A||0)+'%':'',t.fx?t.fx.cur:'JPY',t.fx?t.fx.amt:'',t.fx?t.fx.rate:'',
+   sh&&t.split?Object.entries(m).filter(([,f])=>f>0).map(([k,f])=>(names[k]||k)+' '+pct(f)+'%').join('; '):''];
+ });
+ return '\uFEFF'+[H,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
 }
 
 /* CSV import (reads files made by 「CSVで書き出す」) */
@@ -748,30 +813,36 @@ function normDate(s){const m=String(s||'').trim().match(/^(\d{4})[-/.年](\d{1,2
 function parseImport(text,names,by){
  const rows=parseCSV(text),res={rows:[],skipped:0,unknown:[],bad:false};
  if(!rows.length){res.bad=true;return res}
- const H=rows[0].map(h=>String(h).trim()),at=n=>H.findIndex(h=>h===n||h.startsWith(n));
- const ix={kind:at('種別'),date:at('日付'),amt:at('金額'),cat:at('カテゴリー'),memo:at('メモ'),method:at('支払方法'),who:at('支払った人'),share:at('区分'),ratio:at('負担割合'),cur:at('通貨'),famt:at('外貨の金額'),rate:at('レート')};
+ const H=rows[0].map(h=>String(h).trim()),at=(...ns)=>H.findIndex(h=>ns.some(n=>h===n||h.startsWith(n)));
+ const ix={kind:at('種別','Type'),date:at('日付','Date'),amt:at('金額','Amount'),cat:at('カテゴリー','Category'),memo:at('メモ','Memo'),method:at('支払方法','Payment method'),who:at('支払った人','Paid'),share:at('区分','Shared or personal'),ratio:at('負担割合','Split ('),cur:at('通貨','Currency'),famt:at('外貨の金額','Foreign amount'),rate:at('レート','Rate'),detail:at('負担の内訳','Split detail')};
  if(ix.kind<0||ix.date<0||ix.amt<0){res.bad=true;res.skipped=rows.length-1;return res}
  const get=(r,i)=>{if(i<0)return '';let v=String(r[i]??'').trim();if(/^'[=+\-@\t\r]/.test(v))v=v.slice(1);return v};
  const num=s=>{const t=String(s).replace(/[¥￥,，\s%％]/g,'');if(t==='')return NaN;const n=Number(t);return Number.isFinite(n)?n:NaN};
  const nm=names||{},unknown=new Set(),seen=new Map();
+ const whoKey=w=>{if(!w)return null;for(const k of KEYS)if(w===nm[k])return k;return KEYS.includes(w)?w:null};
  rows.slice(1).forEach((r,ri)=>{
-  const ks=get(r,ix.kind),date=normDate(get(r,ix.date)),amount=Math.round(num(get(r,ix.amt)));
-  const kind=ks==='収入'?'inc':ks==='支出'||ks==='貯金'?'exp':'';
+  const ks=get(r,ix.kind).toLowerCase(),date=normDate(get(r,ix.date)),amount=Math.round(num(get(r,ix.amt)));
+  const isS=ks==='貯金'||ks==='savings',kind=ks==='収入'||ks==='income'?'inc':ks==='支出'||ks==='expense'||isS?'exp':'';
   if(!kind||!date||!(amount>0)){res.skipped++;return}
-  const cat=ks==='貯金'?SAV:(get(r,ix.cat)||'その他');
+  const cat=isS?SAV:(unDefl(get(r,ix.cat))||'その他');
   const who=get(r,ix.who);
-  let payer='A';
-  if(who===nm.A||who==='A')payer='A';else if(who===nm.B||who==='B')payer='B';else if(who)unknown.add(who);
+  let payer=whoKey(who)||'A';
+  if(who&&!whoKey(who))unknown.add(who);
   const rec={kind,date,amount,cat,memo:get(r,ix.memo).slice(0,100),payer,ts:0,by:by||'',updated:Date.now()};
   if(kind==='exp'){
-   rec.share=get(r,ix.share)==='個人'?'personal':'shared';
-   rec.method=get(r,ix.method);
+   const sv=get(r,ix.share).toLowerCase();
+   rec.share=sv==='個人'||sv==='personal'?'personal':'shared';
+   rec.method=unDefl(get(r,ix.method));
    const ra=num(get(r,ix.ratio));
    rec.ratioA=rec.share==='shared'?(Number.isFinite(ra)&&ra>=0&&ra<=100?Math.round(ra):50):100;
+   if(rec.share==='shared'){
+    const sp={};for(const part of get(r,ix.detail).split(/[;；]/)){const m=part.trim().match(/^(.*\S)\s+([\d.]+)\s*[%％]$/);if(!m)continue;const k=whoKey(m[1]),v=Number(m[2]);if(!k){unknown.add(m[1]);continue}if(v>0)sp[k]=(sp[k]||0)+v}
+    if(Object.keys(sp).length)rec.split=sp;
+   }
   }
   const cur=get(r,ix.cur).toUpperCase(),fa=num(get(r,ix.famt)),fr=num(get(r,ix.rate));
   if(/^[A-Z]{3}$/.test(cur)&&cur!=='JPY'&&fa>0&&fr>0)rec.fx={cur,amt:fa,rate:fr,on:date};
-  const key=[kind,date,amount,rec.cat,rec.memo,payer,rec.share||'',rec.method||'',rec.ratioA??'',rec.fx?cur+fa+'@'+fr:''].join('|');
+  const key=[kind,date,amount,rec.cat,rec.memo,payer,rec.share||'',rec.method||'',rec.ratioA??'',rec.fx?cur+fa+'@'+fr:''].join('|')+(rec.split?'|'+JSON.stringify(rec.split):'');
   const n=(seen.get(key)||0)+1;seen.set(key,n);
   rec.ts=Date.parse(date+'T12:00:00')+ri;
   res.rows.push({id:'imp'+hash36(key+'#'+n),data:rec});
@@ -795,9 +866,31 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const k=n=>Math.round(Number(n)||0).toLocaleString('ja-JP');
 const yen=n=>'¥'+k(n);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const mLabel=m=>{const[y,mo]=m.split('-');return y+'年'+Number(mo)+'月'};
-const mShort=m=>Number(m.split('-')[1])+'月';
-const dLabel=d=>{const[,mo,da]=String(d).split('-');const w='日月火水木金土'[new Date(d+'T00:00').getDay()]||'';return Number(mo)+'月'+Number(da)+'日（'+w+'）'};
+/* language (each person picks): 日本語 / English. Japanese text is the key; EN holds the English. */
+let LANG=(()=>{try{const v=localStorage.getItem('ranteru-lang');if(v==='en'||v==='ja')return v}catch(e){}return 'ja'})();
+const EN=/*EN*/{"ふたりの家計簿":"Household budget","ログイン":"Log in","新規登録":"Sign up","メールアドレス":"Email","パスワード":"Password","パスワードを忘れたとき":"Forgot your password?","家計簿をはじめる":"Start your budget book","新しい家計簿を作る":"Create a new budget book","または":"or","招待コード":"Invite code","招待コードで参加する":"Join with invite code","ログアウト":"Log out","新しいパスワード":"New password","新しいパスワード（6文字以上）":"New password (6+ characters)","パスワードを変更する":"Change password","もう一度読み込む":"Reload","編集中":"Editing","支出":"Expense","収入":"Income","金額":"Amount","通貨を変える（いまは日本円）":"Change currency (now Japanese yen)","レート":"Rate","日本円へのレート":"Rate to yen","予算管理":"Budget","前の月":"Previous month","月を選ぶ":"Pick a month","次の月":"Next month","カテゴリーごとに予算を決めて、残りを確認できます。":"Set a budget for each category and see what's left.","検索":"Search","今月の収支":"This month's balance","グラフ":"Charts","設定":"Settings","読み込み中…":"Loading…","カテゴリー":"Category","新しいカテゴリー名":"New category name","追加":"Add","区分":"For","共有":"Shared","個人":"Personal","支払った人":"Paid by","支払方法":"Payment method","メモ":"Memo","品目やお店":"Item or shop","日付":"Date","保存":"Save","キャンセル":"Cancel","削除":"Delete","この記録を削除しますか？":"Delete this record?","削除する":"Delete","やめる":"Cancel","予算の残り":"Budget left","全体の予算を設定":"Set an overall budget","例: 200,000":"e.g. 200,000","全体の予算":"Overall budget","なしにする":"Remove","予算の種類":"Budget","表示する月":"Month","カテゴリー別の予算":"Budget by category","タップして設定":"Tap to set","予算が未設定":"No budget yet","前月の予算をコピー":"Copy last month's budget","今月の予算を前月の予算で置き換えますか？":"Replace this month's budget with last month's?","置き換える":"Replace","月ごとの比較":"Month by month","実績 / 予算":"Spent / budget","メモやカテゴリーで検索":"Search memo or category","カレンダー":"Calendar","記録":"Records","月全体を表示":"Show whole month","年間の貯金を見る":"See yearly savings","月ごとの貯金と残高をグラフで":"Savings and balance by month","貯金":"Savings","精算":"Settle up","支出のレポート":"Spending report","カテゴリー別の円グラフ":"Pie chart by category","全体":"All","カテゴリー別":"By category","合計":"Total","月ごとの推移":"Monthly trend","貯金残高の推移":"Savings balance","だれの貯金か":"Whose savings","今月の貯金の記録":"Savings records this month","＋ボタンの支出で「貯金」を選ぶと、支出には入らず貯金として数えます。月の収入から支出を引いた残りも、その月の貯金になります。":"Pick \"Savings\" as the category of an expense with the + button and it counts as savings, not spending. Money left over each month (income minus spending) also counts as that month's savings.","ふたりの内訳":"Breakdown for both","表示サイズ":"Display size","この端末だけ":"Just for you","小さくする":"Smaller","大きくする":"Larger","小":"S","標準":"Normal","大":"L","特大":"XL","メニューの位置":"Menu position","下からの距離":"Distance from bottom","画面の下を伸ばす":"Extend screen bottom","左右の余白":"Side margins","下にぴったり":"At the bottom","高め":"Higher","テーマ":"Theme","ライト":"Light","ダーク":"Dark","ダークモード":"Dark mode","人数と名前":"People and names","ひとり〜8人":"1 to 8 people","支出のカテゴリー":"Expense categories","カテゴリーを追加":"Add a category","支出のカテゴリーを追加":"Add an expense category","収入のカテゴリー":"Income categories","収入のカテゴリーを追加":"Add an income category","支払方法を追加":"Add a payment method","外貨":"Foreign currency","＋で選べる通貨":"Shown on the + screen","追加する通貨":"Currency to add","記録するときに ¥ をタップすると、ここにある通貨を選べます。レートはその日に入れます。":"When you add a record, tap ¥ to pick one of these currencies. You enter the rate on the day.","予算管理に表示する予算":"Budgets shown in Budget","設定を保存":"Save settings","変更を戻す":"Undo changes","CSVで書き出す":"Export CSV","開始日":"From","終了日":"To","すべて":"All","種別":"Type","支出と収入":"Expenses and income","支出のみ":"Expenses only","収入のみ":"Income only","ダウンロード":"Download","コピー":"Copy","Excelで開ける形式（UTF-8 BOM付き）です。":"Opens in Excel (UTF-8 with BOM).","アカウントと共有":"Account and sharing","ログイン中":"Signed in as","CSVから取り込む":"Import CSV","Ranteru の「CSVで書き出す」で保存したファイルを読み込めます。同じファイルを2回読み込んでも、記録は二重になりません。":"Reads files saved with Ranteru's \"Export CSV\". Importing the same file twice won't create duplicates.","CSVファイルを選ぶ":"Choose a CSV file","取り込む":"Import","新しく記録する":"New record","年間の貯金":"Yearly savings","閉じる":"Close","前の年":"Previous year","次の年":"Next year","だれの貯金":"Whose savings","月ごとの貯金":"Savings by month","その月の貯金":"Saved that month","マイナス":"Minus","残高":"Balance","ひとりが新しい家計簿を作り、表示される<b>招待コード<\/b>をいっしょに使う人に伝えてください。ひとりで使うときは、作るだけで始められます。":"One person creates a new budget book and sends the <b>invite code<\/b> to the others. If you use it alone, just create one and start.","<span>日<\/span><span>月<\/span><span>火<\/span><span>水<\/span><span>木<\/span><span>金<\/span><span>土<\/span>":"<span>Sun<\/span><span>Mon<\/span><span>Tue<\/span><span>Wed<\/span><span>Thu<\/span><span>Fri<\/span><span>Sat<\/span>","<b>言語<\/b><small>Language<\/small>":"<b>Language<\/b><small>言語<\/small>","この端末に保存できませんでした":"Couldn't save on this device","まだ接続中です。少し待ってからもう一度お試しください":"Still connecting. Please wait a moment and try again","このページに保存する権限がありません":"You don't have permission to save here","保存する権限がありません。この家計簿のメンバーか確認してください":"You can't save here. Check that you are a member of this budget book","ログインの期限が切れました。開き直してください":"Your login has expired. Please reopen the app","オフラインのため保存できませんでした":"You're offline, so it wasn't saved","保存できませんでした。もう一度お試しください":"Couldn't save. Please try again","・共有":" · shared","受取":"Received by","支払":"Paid by","未分類":"Uncategorized","先月より {0}":"{0} vs last month","収入 {0} ・ 支出 {1}":"Income {0} · Spent {1}","共有の支出":"Shared spending","個人の支出":"Personal spending","今月の共有の支出はまだありません":"No shared spending this month yet","今月は精算なし（ちょうど半分ずつ）":"Nothing to settle this month (exactly half each)","今月は精算なし（ちょうど負担どおり）":"Nothing to settle this month (everyone is even)"," ほか{0}件":" +{0} more","（済み）":" (done)","詳細 ›":"Details ›"," 支出{0}円 収入{1}円":" spent ¥{0}, income ¥{1}","日付をタップで絞り込み":"Tap a date to filter","「{0}」の検索結果 {1}件":"{1} results for \"{0}\"","記録 {0}件":"{0} records","見つかりませんでした":"Nothing found","この日の記録はありません":"No records on this day","まだ記録がありません":"No records yet","＋ 記録する":"＋ Add a record","収入のレポート":"Income report","収入の合計":"Total income","支出の合計":"Total spending","合計の {0}%":"{0}% of total","先月比":" vs last month","{0}の精算":"Settle up for {0}","精算済み":"Settled","共有の支出はまだありません":"No shared spending yet","＋ボタンで「共有」を選んで記録すると、ここに精算額が出ます。":"Record an expense with the + button and pick \"Shared\". The amount to settle shows here.","ちょうど負担どおりなので、精算はいりません。":"Everyone has paid their share, so there is nothing to settle.","<b>{0}<\/b> が <b>{1}<\/b> に {2} 渡すと精算できます。":"<b>{0}<\/b> pays <b>{1}<\/b> {2} to settle up.","次の{0}件の受け渡しで精算できます。":"These {0} payments settle everything.","{0} に精算済み":"Settled on {0}","取り消す":"Undo","精算を記録したあとで、この月の共有の記録が変わりました（記録時 {0}）。":"Shared records for this month changed after it was marked settled (at the time: {0}).","精算済みにする":"Mark as settled","ほかの月の未精算（{0}か月分の合計）：{1}":"Not settled in other months ({0} months in total): {1}","計算の内訳":"How it adds up","{0} の負担":"{0}'s share","{0} が支払った":"{0} paid","負担":"share","支払った {0}":"paid {0}","{0}を精算済みにしました":"Marked {0} as settled","精算の記録を取り消しました":"Settlement undone","メンバーごとの内訳":"Breakdown by person","支払った共有の支出":"Shared spending paid","共有の負担額":"Share of shared spending","ふたりの合計":"Total","みんなの合計":"Total","共有の貯金":"Shared savings","{0} の貯金":"{0}'s savings","{0}時点の貯金残高":"Savings balance as of {0}","{0}末の貯金残高":"Savings balance at end of {0}","{0}の貯金":"Saved in {0}","貯金に入れた額 {0} ・ 残ったお金 {1}":"Put into savings {0} · Left over {1}","今月":"This month","今月はまだ「貯金」の記録がありません":"No \"Savings\" records this month yet","{0}年の貯金":"Saved in {0}","{0}末の残高":"Balance at end of {0}","年末の残高":"Balance at year end","月":"Month","貯金 {0} ・ 残り {1}":"Savings {0} · Left over {1}","この年の記録はまだありません":"No records for this year yet","ふたりの共有":"Shared","みんなの共有":"Shared","予算":"Budget","{0} の個人":"{0}'s personal","1つ以上は表示してください":"Keep at least one shown","予算管理の表示を変えました":"Budget view updated","予算を超えています":"Over budget","予算の {0}% を使用":"{0}% of budget used","今月使った金額":"Spent this month","{0} 全体の残り":"{0}: overall left","全体の残り":"Overall left","{0} の残り（合計）":"{0}: left (sum)","残り（合計）":"Left (sum)","予算はまだありません":"No budget yet","全体の予算 {0} ✎":"Overall budget {0} ✎","使った":"Spent","超過":"Over","残り":"Left","{0}の予算を {1} 超えています。":"You're {1} over the budget for {0}.","月の{0}%が過ぎたところで、予算の{1}%を使っています。":"{0}% of the month has passed and {1}% of the budget is used.","＋ 設定":"＋ Set","使った {0}":"Spent {0}","まだ使っていません":"Nothing spent yet","例: 20,000":"e.g. 20,000","{0}の予算":"Budget for {0}","まだ予算がありません。下のカテゴリーをタップして、{0}の予算を決めましょう。":"No budget yet. Tap a category below to set a budget for {0}.","{0}件":"{0}","金額を入力してください":"Enter an amount","{0}の予算を {1} にしました":"Budget for {0} set to {1}","{0}の予算をなしにしました":"Budget for {0} removed","全体の予算を {0} にしました":"Overall budget set to {0}","全体の予算をなしにしました":"Overall budget removed","前月の予算をコピーしました":"Copied last month's budget","前月の予算がありません":"There is no budget for last month","受け取った人":"Received by","選んでください":"Choose one","負担割合":"Share","均等にする":"Split evenly","半分ずつ":"half each","均等":"even","合計 {0}%":"Total {0}%","共有の負担割合（いまは {0}）":"Who pays the shared cost (now {0})","設定を読み込み中です。少し待ってください":"Settings are still loading. Please wait a moment","カテゴリー「{0}」を追加しました":"Added category \"{0}\"","通貨を変える（いまは{0}）":"Change currency (now {0})","保存時のレート：{0}1 {1} = ¥{2}":"Rate when saved: {0}1 {1} = ¥{2}","{0} の":"({0}) ","前回のレート（{0}）を入れています。今日のレートに直してください":"This is your last rate ({0}). Change it to today's rate","今日のレートを入れてください（例：1 USD = 150 円なら 150）":"Enter today's rate (for 1 USD = 150 yen, enter 150)","＋ 通貨を追加":"＋ Add a currency","変更を保存":"Save changes","削除しました":"Deleted","日本円へのレートを入れてください":"Enter the rate to yen","カテゴリーを選んでください":"Choose a category","負担割合の合計を100%にしてください（いまは {0}%）":"The shares must add up to 100% (now {0}%)","変更を保存しました":"Changes saved","個人の貯金":"Personal savings","{0} {1}{2} を保存しました":"Saved {0} {1}{2}","。{0}（{1}）の残り {2}":". {0} ({1}) left: {2}","。":".","人数":"People","ひとりで使う":"Just me","ふたりで使う":"Two people","家族やグループで使う":"Family or group","人数を減らす":"Fewer people","{0}人":"{0}","人数を増やす":"More people","{0}の名前":"{0}'s name","あなた":"You","これは私":"That's me","貯金として数えます":"Counts as savings","{0}を削除":"Delete {0}","まだありません（日本円だけ）":"None yet (yen only)","通貨を選ぶ":"Choose a currency","「これは私」を押すと、入力のときに自分が最初から選ばれます。":"Tap \"That's me\" and you are picked as the payer when you add a record.","「設定を保存」で確定します。":"Tap \"Save settings\" to keep these changes.","{0} をあなたとして保存しました":"Saved {0} as you","カテゴリーと支払方法は1つ以上残してください":"Keep at least one category and one payment method","{0}人が参加しているので、{1}人より少なくできません":"{0} people have joined, so it can't go below {1}","設定を保存しました":"Settings saved","条件に合う記録がありません":"No records match","{0}件を書き出しました。":"Exported {0} records.","ダウンロードを取りやめました。":"Download cancelled.","ダウンロードできませんでした。「コピー」をお使いください。":"The download didn't work. Please use \"Copy\".","{0}件をコピーしました。表計算ソフトに貼り付けられます。":"Copied {0} records. You can paste them into a spreadsheet.","コピーできませんでした。":"Couldn't copy.","<p>記録は Supabase に保存され、どの端末からでも同じデータを見られます。<\/p><p>だれかといっしょに使うときは、上の<b>人数<\/b>を増やしてから、下の<b>招待コード<\/b>を伝えてください。<\/p>":"<p>Records are saved in Supabase, so you see the same data on any device.<\/p><p>To share with someone, raise <b>People<\/b> above, then send them the <b>invite code<\/b> below.<\/p>","<p>記録は Supabase に保存され、{0}の画面に自動で反映されます。<\/p><p>ほかの人は、このページを開いて自分のメールアドレスで<b>新規登録<\/b>し、下の<b>招待コード<\/b>で参加してください。この家計簿に参加できるのは{1}人までです（上の<b>人数<\/b>で変えられます）。<\/p>":"<p>Records are saved in Supabase and show up on {0} screens automatically.<\/p><p>The others open this page, <b>sign up<\/b> with their own email and join with the <b>invite code<\/b> below. Up to {1} people can join this budget book (change it with <b>People<\/b> above).<\/p>","ふたり":"both","みんな":"everyone's","<p>いまは<b>この端末のブラウザだけ<\/b>に保存しています。<\/p>":"<p>Right now records are saved <b>only in this browser<\/b>.<\/p>","<p>いまは<b>この端末のブラウザだけ<\/b>に保存しています。ほかの人と共有するには、index.html の <b>RANTERU_CONFIG<\/b> に Supabase の Project URL と anon key を入れてください（README を参照）。<\/p>":"<p>Right now records are saved <b>only in this browser<\/b>. To share with others, put your Supabase Project URL and anon key into <b>RANTERU_CONFIG<\/b> in index.html (see the README).<\/p>","<p>接続中…<\/p>":"<p>Connecting…<\/p>","自動同期が止まっています（開き直すと最新になります）":"Live sync has stopped (reopen to get the latest)","最新のデータを読み込めませんでした":"Couldn't load the latest data","クラウドに保存中・自動で同期します":"Saved in the cloud · syncs automatically","ふたりで共有中・自動で同期します":"Shared by two · syncs automatically","みんなで共有中・自動で同期します":"Shared · syncs automatically","登録する":"Sign up","メールアドレスかパスワードが違います":"Wrong email or password","確認メールのリンクを開いてから、もう一度ログインしてください":"Open the link in the confirmation email, then log in again","このメールアドレスはすでに登録されています。「ログイン」からどうぞ":"This email is already registered. Please use \"Log in\"","パスワードは6文字以上にしてください":"Use a password with 6 or more characters","短い時間に何度も送信しました。少し待ってからお試しください":"Too many tries in a short time. Please wait and try again","メールアドレスの形を確認してください":"Check the email address","新規登録が止められています（Supabase の Auth 設定を確認してください）":"Sign-ups are turned off (check the Auth settings in Supabase)","オフラインです。通信を確認してください":"You're offline. Check your connection","うまくいきませんでした。もう一度お試しください":"That didn't work. Please try again","メールアドレスを入れてください":"Enter your email","パスワードは6文字以上です":"The password has 6 or more characters","登録しています…":"Signing up…","ログインしています…":"Logging in…","確認メールを送りました。メールのリンクを開いたあと、ここでログインしてください。":"We sent a confirmation email. Open its link, then log in here.","上にメールアドレスを入れてから押してください":"Enter your email above first","パスワード再設定のメールを送りました。メールのリンクから新しいパスワードを決めてください。":"We sent a password reset email. Use its link to choose a new password.","6文字以上にしてください":"Use 6 or more characters","パスワードを変更しました":"Password changed","招待コードが見つかりません。もう一度確認してください":"That invite code wasn't found. Please check it","この家計簿はもう満員です。参加している人に 設定 › 人数 を増やしてもらってください":"This budget book is full. Ask a member to raise Settings › People","すでに家計簿に参加しています。開き直してください":"You're already in a budget book. Please reopen the app","Supabase に schema.sql がまだ入っていないようです（README を参照）":"schema.sql doesn't seem to be in Supabase yet (see the README)","保存できませんでした。通信を確認してもう一度お試しください":"Couldn't save. Check your connection and try again","Supabase に migration.sql をまだ入れていないようです。README の「更新のしかた」を見てください":"migration.sql doesn't seem to be in Supabase yet. See \"Updating\" in the README","すでに参加している人数より少なくはできません":"It can't be lower than the number of people who have joined","人数を保存できませんでした。もう一度お試しください":"Couldn't save the number of people. Please try again","作っています…":"Creating…","家計簿を作りました。招待コードは 設定 にあります":"Budget book created. The invite code is in Settings","招待コードを入れてください":"Enter the invite code","参加しています…":"Joining…","家計簿に参加しました":"You joined the budget book","招待コードをコピーしました":"Invite code copied","コピーできませんでした":"Couldn't copy","家計簿を確認しています…":"Checking your budget book…","オフライン表示（保存はできません）":"Offline view (saving isn't possible)","Supabase に schema.sql がまだ入っていないようです。README の手順 2 を確認してください。":"schema.sql doesn't seem to be in Supabase yet. See step 2 in the README.","家計簿を読み込めませんでした。通信を確認して、もう一度お試しください。":"Couldn't load your budget book. Check your connection and try again.","ひとりで使っています。人数を増やすと、招待コードでほかの人も参加できます。":"You use it alone. Raise People and others can join with the invite code.","ふたりとも参加しています。":"Both of you have joined.","{0}人全員が参加しています。":"All {0} people have joined.","{0}人中{1}人が参加しています。招待コードを伝えてください。":"{1} of {0} people have joined. Send the others the invite code.","ほかの人の参加を待っています。招待コードを伝えてください。":"Waiting for the others to join. Send them the invite code.","クラウドから読み込み中…":"Loading from the cloud…","まだデータに接続できません。表示が古い可能性があります":"Can't reach your data yet. What you see may be out of date","データを読み込めませんでした":"Couldn't load the data","この端末だけに保存しています":"Saved on this device only","Supabase が未設定のため、この端末だけに保存しています":"Supabase is not set up, so records are saved on this device only","ログインの仕組み（supabase-js）を読み込めませんでした。通信を確認して開き直してください。":"The login library (supabase-js) didn't load. Check your connection and reopen.","接続中…":"Connecting…","Supabase に接続できませんでした。RANTERU_CONFIG の URL と key を確認してください。":"Couldn't connect to Supabase. Check the URL and key in RANTERU_CONFIG.","メールのリンクの期限が切れているか、すでに使われています。もう一度お試しください":"The email link has expired or was already used. Please try again","メールのリンクを開けませんでした。もう一度お試しください":"The email link didn't work. Please try again","Ranteru のCSVではないようです（「種別」「日付」「金額」の列が必要です）":"This doesn't look like a Ranteru CSV (it needs \"Type\", \"Date\" and \"Amount\" columns)","取り込める記録が見つかりませんでした":"No records to import were found","{0}件を取り込めます":"{0} records can be imported","（読めなかった行 {0}件）":" ({0} rows could not be read)","。名前「{0}」は {1} の記録として取り込みます":". Names \"{0}\" will be imported as {1}","ファイルを読めませんでした":"Couldn't read the file","取り込んでいます…":"Importing…","{0}件を取り込みました。":"Imported {0} records.","{0}件を取り込みました":"Imported {0} records","取り込めませんでした":"Couldn't import","もうひとりの参加を待っています。招待コードを伝えてください。":"Waiting for the other person to join. Send them the invite code."}/*ENEND*/;
+const hasEN=s=>Object.prototype.hasOwnProperty.call(EN,s);
+const tr=(s,...a)=>{let r=LANG==='en'&&hasEN(s)?EN[s]:s;return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]??''):r};
+const cl=c=>LANG==='en'&&DEFL[c]?DEFL[c]:c;
+const MEN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WEN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const mLabel=m=>{const[y,mo]=m.split('-');return LANG==='en'?MEN[Number(mo)-1]+' '+y:y+'年'+Number(mo)+'月'};
+const mShort=m=>{const mo=Number(m.split('-')[1]);return LANG==='en'?MEN[mo-1]:mo+'月'};
+const dLabel=d=>{const[,mo,da]=String(d).split('-'),wd=new Date(d+'T00:00').getDay();if(LANG==='en')return (WEN[wd]?WEN[wd]+', ':'')+MEN[Number(mo)-1]+' '+Number(da);const w='日月火水木金土'[wd]||'';return Number(mo)+'月'+Number(da)+'日（'+w+'）'};
+const mdLabel=d=>{const[,mo,da]=String(d||'').split('-');return mo?(LANG==='en'?MEN[Number(mo)-1]+' '+Number(da):Number(mo)+'/'+Number(da)):''};
+/* static text in the page: remember the Japanese, swap to English and back */
+const I18N=[];
+(function(){
+ for(const el of document.querySelectorAll('[data-th]')){const ja=el.innerHTML.trim();if(hasEN(ja))I18N.push({el,html:1,ja,en:EN[ja]})}
+ const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while((n=tw.nextNode())){const p=n.parentElement;if(!p||p.closest('script,style,[data-th]'))continue;const v=n.data.trim();if(v&&hasEN(v))I18N.push({n,ja:n.data,en:n.data.replace(v,EN[v])})}
+ for(const el of document.querySelectorAll('[placeholder],[aria-label],[title]'))for(const a of ['placeholder','aria-label','title']){const v=el.getAttribute(a);if(v&&hasEN(v))I18N.push({el,a,ja:v,en:EN[v]})}
+})();
+function applyStatic(){
+ for(const x of I18N){const v=LANG==='en'?x.en:x.ja;if(x.n)x.n.data=v;else if(x.html)x.el.innerHTML=v;else x.el.setAttribute(x.a,v)}
+ document.documentElement.lang=LANG;
+ for(const b of $$('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===LANG));
+}
+applyStatic();
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const toInt=v=>{const s=String(v??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^\d]/g,'');return s?parseInt(s,10):0};
 const lastDay=m=>{const[y,mo]=m.split('-').map(Number);return m+'-'+pad(new Date(y,mo,0).getDate())};
@@ -826,26 +919,35 @@ const IC={
  chart:'<path d="M4 19h16"/><path d="M4 15l5-5 4 3 7-7"/><path d="M15 6h5v5"/>',
  split:'<path d="M7 4v6a5 5 0 0 0 5 5 5 5 0 0 0 5-5V4M12 15v5"/>'
 };
-const RULES=[[/貯金|貯蓄|積立/,'piggy'],[/外食|カフェ|飲み/,'dine'],[/買出|買い出|買物|買い物/,'cart'],[/食|スーパー/,'food'],[/日用|雑貨/,'box'],[/住|家賃|ローン/,'house'],[/光熱|電気|水道|ガス/,'bolt'],[/通信|携帯|ネット|スマホ/,'wifi'],[/交通|電車|車|ガソリン|旅/,'train'],[/医|病院|薬|健康/,'med'],[/娯楽|趣味|遊|レジャー/,'fun'],[/衣|服|美容/,'shirt'],[/ペット|犬|猫/,'pet'],[/交際|プレゼント|デート/,'heart'],[/教育|本|学/,'book'],[/給与|給料/,'wallet'],[/賞与|ボーナス/,'gift'],[/副|配当|利息|収入/,'coin'],[/その他/,'dots']];
+const RULES=[[/貯金|貯蓄|積立|saving/i,'piggy'],[/外食|カフェ|飲み|eating out|restaurant|cafe|coffee|dining|bar/i,'dine'],[/買出|買い出|買物|買い物|shopping/i,'cart'],[/食|スーパー|food|grocer/i,'food'],[/日用|雑貨|daily|household/i,'box'],[/住|家賃|ローン|rent|housing|mortgage|home/i,'house'],[/光熱|電気|水道|ガス|utilit|electric|water|gas/i,'bolt'],[/通信|携帯|ネット|スマホ|phone|internet|mobile/i,'wifi'],[/交通|電車|車|ガソリン|旅|transport|train|bus|car|fuel|travel/i,'train'],[/医|病院|薬|健康|medic|health|doctor|pharma/i,'med'],[/娯楽|趣味|遊|レジャー|fun|hobby|entertain|leisure/i,'fun'],[/衣|服|美容|cloth|beauty/i,'shirt'],[/ペット|犬|猫|pet|dog|cat\b/i,'pet'],[/交際|プレゼント|デート|gift|present|date/i,'heart'],[/教育|本|学|educat|book|school/i,'book'],[/給与|給料|salary|wage|pay/i,'wallet'],[/賞与|ボーナス|bonus/i,'gift'],[/副|配当|利息|収入|income|dividend|interest/i,'coin'],[/その他|other/i,'dots']];
 const icon=c=>{const s=String(c||'');for(const[r,n]of RULES)if(r.test(s))return `<svg viewBox="0 0 24 24">${IC[n]}</svg>`;return `<b>${esc(s.slice(0,1)||'?')}</b>`};
 const tint=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const tile=(c,kind)=>{const col=colorOf(c,kind);return `<span class="tile" style="background:${tint(col,.15)};color:${col}">${icon(c)}</span>`};
 
-const DEF={names:{A:'A',B:'B'},uids:{A:'',B:''},
+const DEF={count:2,names:Object.fromEntries(KEYS.map(x=>[x,x])),uids:Object.fromEntries(KEYS.map(x=>[x,''])),
  expCats:['食費','日用品','住居費','水道光熱費','通信費','交通費','外食','医療','娯楽','衣服','その他'],
  incCats:['給与','賞与','副収入','その他'],
  methods:['現金','クレジットカード','電子マネー','口座振替','銀行振込'],budgetScope:'shared',curs:['USD','EUR','NZD']};
 const S={tx:new Map(),bud:{},stl:{},cfg:null};
-const cfg=()=>{const c=S.cfg||{};return{...DEF,...c,names:{...DEF.names,...(c.names||{})},uids:{...DEF.uids,...(c.uids||{})},
+const cfg=()=>{const c=S.cfg||{};return{...DEF,...c,count:Number(c.count)>=1&&Number(c.count)<=8?Math.round(Number(c.count)):DEF.count,names:{...DEF.names,...(c.names||{})},uids:{...DEF.uids,...(c.uids||{})},
  expCats:(l=>l.includes(SAV)?l:[...l,SAV])(Array.isArray(c.expCats)?c.expCats:DEF.expCats),incCats:Array.isArray(c.incCats)?c.incCats:DEF.incCats,methods:Array.isArray(c.methods)?c.methods:DEF.methods,curs:Array.isArray(c.curs)?c.curs.filter(x=>/^[A-Z]{3}$/.test(x)&&x!=='JPY'):DEF.curs}};
 const N=x=>cfg().names[x]||x;
+/* how many people use this 家計簿 (設定 › 人数), 1 to 8 */
+const cnt=()=>{const n=Number(cfg().count);return Number.isInteger(n)&&n>=1&&n<=8?n:2};
+const MEM=()=>KEYS.slice(0,cnt());
+const solo=()=>cnt()===1;
+const MCOL=['#6e8ff3','#e47fbf','#3cb98a','#f29a6a','#46aee6','#e9b949','#a17cec','#ec6f8e'];
+const mcol=x=>MCOL[KEYS.indexOf(x)]||'#8a8fa8';
+const avStyle=x=>x==='A'||x==='B'?'':` style="color:${mcol(x)}"`;
+/* "ふたり" for two people, "みんな" for three or more */
+const grp=(two,many,one)=>tr(cnt()===1&&one!=null?one:cnt()===2?two:many);
 const colorOf=(cat,kind)=>{if(kind!=='inc'&&cat===SAV)return '#3cb98a';const l=kind==='inc'?cfg().incCats:cfg().expCats;let i=l.indexOf(cat);if(i<0){i=0;for(const ch of String(cat))i=(i*31+ch.charCodeAt(0))%997}return PAL[(i+(kind==='inc'?2:0))%PAL.length]};
 let cur=ymOf(today()),mode='loading',db=null,me=null,dl=null,cfgSure=false,readOnly=false,view='add';
 let gTab='exp',gShare='all',openCat=null,selDay=null,query='',bOpen=null;
 
 /* personal settings: kept in this browser and, once signed in, in this person's own private data,
    so they come back on a home-screen app or a phone that clears site storage */
-const PK=['ranteru-scale','ranteru-dock','ranteru-theme','ranteru-savmode','ranteru-budshow','ranteru-budmode','ranteru-payer','ranteru-fx'];
+const PK=['ranteru-scale','ranteru-dock','ranteru-theme','ranteru-savmode','ranteru-budshow','ranteru-budhide','ranteru-budmode','ranteru-payer','ranteru-fx','ranteru-lang'];
 const PREF={};try{for(const k of PK){const v=localStorage.getItem(k);if(v!=null)PREF[k]=v}}catch(e){}
 let prefRef=null,prefT=0;
 const pget=k=>Object.prototype.hasOwnProperty.call(PREF,k)?PREF[k]:null;
@@ -889,7 +991,7 @@ try{const d=JSON.parse(pget(DK)||'null')||{};applyDock(d.y??14,d.x??14,false,d.e
 /* theme (per device) */
 const TK='ranteru-theme',mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function isDark(){const r=document.documentElement,a=r.dataset.rt||r.dataset.theme;return a?a==='dark':!!(mq&&mq.matches)}
-function syncTheme(){const d=isDark();$('#themeSw').setAttribute('aria-checked',String(d));$('#themeNote').textContent=d?'ダーク':'ライト'}
+function syncTheme(){const d=isDark();$('#themeSw').setAttribute('aria-checked',String(d));$('#themeNote').textContent=tr(d?'ダーク':'ライト')}
 function setTheme(t,save){if(t==='light'||t==='dark')document.documentElement.dataset.rt=t;if(save)try{pset(TK,t)}catch(e){}syncTheme()}
 $('#themeSw').onclick=()=>setTheme(isDark()?'light':'dark',true);
 try{setTheme(pget(TK),false)}catch(e){syncTheme()}
@@ -921,8 +1023,8 @@ function fail(e){
  else if(typeof navigator!=='undefined'&&navigator.onLine===false)toast('オフラインのため保存できませんでした');
  else toast('保存できませんでした。もう一度お試しください');
 }
-let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)}
-function setSync(m,cls){const s=$('#sync');s.textContent=m;s.className=cls||''}
+let tT;function toast(m,...a){const el=$('#toast');el.textContent=tr(m,...a);el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),2600)}
+let lastSync=['',''];function setSync(m,cls){lastSync=[m,cls];const s=$('#sync');s.textContent=tr(m);s.className=cls||''}
 
 /* routing */
 const VIEWS=['add','budget','cal','graph','settings'];
@@ -948,17 +1050,26 @@ function monthChanged(){selDay=null;openCat=null;bOpen=null;$('#xFrom').value=cu
 const all=()=>[...S.tx.values()];
 const inMonth=m=>all().filter(t=>ymOf(t.date)===m);
 const sortTx=l=>l.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
-const myLetter=()=>{const u=cfg().uids;return me&&u.A===me?'A':me&&u.B===me?'B':null};
+const myLetter=()=>{const u=cfg().uids;return me&&MEM().find(x=>u[x]===me)||null};
+/* text like "A 60% · B 40%" when a shared expense is not split evenly */
+function splitText(t){
+ const m=shareMap(t),ks=Object.keys(m).filter(x=>m[x]>0);
+ if(!t.split){const r=ratioOf(t);return r===50?'':N('A')+' '+r+'%'}
+ const v=ks.map(x=>m[x]);if(ks.length>1&&v.every(x=>Math.abs(x-v[0])<1e-9)&&ks.length===cnt())return '';
+ return ks.map(x=>N(x)+' '+Math.round(m[x]*100)+'%').join(' · ');
+}
 
 function txRow(t){
  const inc=t.kind==='inc',sh=t.share==='shared',sv=isSav(t);
- const tag=sv?`<span class="tag sv">貯金${sh?'・共有':''}</span>`:inc?'<span class="tag i">収入</span>':sh?'<span class="tag">共有</span>':'<span class="tag p">個人</span>';
- const ratio=sh&&!inc&&!sv&&ratioOf(t)!==50?'<span>'+esc(N('A'))+' '+ratioOf(t)+'%</span>':'';
- return `<button type="button" class="tx${inc?' income':''}" data-id="${esc(t.id)}">${tile(t.cat,t.kind)}<span class="mid"><b>${esc(t.memo||t.cat||'未分類')}</b><small>${tag}<span>${esc(t.memo?t.cat:'')}${t.memo?' · ':''}${inc?'受取':'支払'} ${esc(N(t.payer))}</span>${ratio}</small></span><span class="amt${sv?' sv':''}"${t.fx?` title="${esc(t.fx.cur)} ${esc(fmtAmt(t.fx.amt,t.fx.cur))}"`:''}>${inc||sv?'+':'−'}${yen(t.amount)}${t.fx?'<sup aria-label="外貨">*</sup>':''}${!inc&&t.method?`<small>${esc(t.method)}</small>`:''}</span></button>`;
+ const one=solo();
+ const tag=sv?`<span class="tag sv">${tr('貯金')}${sh&&!one?tr('・共有'):''}</span>`:inc?`<span class="tag i">${tr('収入')}</span>`:one?'':sh?`<span class="tag">${tr('共有')}</span>`:`<span class="tag p">${tr('個人')}</span>`;
+ const st=sh&&!inc&&!sv&&!one?splitText(t):'',ratio=st?'<span>'+esc(st)+'</span>':'';
+ const who=one?'':`${inc?tr('受取'):tr('支払')} ${esc(N(payerOf(t)))}`;
+ return `<button type="button" class="tx${inc?' income':''}" data-id="${esc(t.id)}">${tile(t.cat,t.kind)}<span class="mid"><b>${esc(t.memo||cl(t.cat)||tr('未分類'))}</b><small>${tag}<span>${esc(t.memo?cl(t.cat):'')}${t.memo&&who?' · ':''}${who}</span>${ratio}</small></span><span class="amt${sv?' sv':''}"${t.fx?` title="${esc(t.fx.cur)} ${esc(fmtAmt(t.fx.amt,t.fx.cur))}"`:''}>${inc||sv?'+':'−'}${yen(t.amount)}${t.fx?`<sup aria-label="${tr('外貨')}">*</sup>`:''}${!inc&&t.method?`<small>${esc(cl(t.method))}</small>`:''}</span></button>`;
 }
 function rowsByDay(list){
  let h='',d='';const tot={};for(const t of list)if(t.kind!=='inc'&&!isSav(t))tot[t.date]=(tot[t.date]||0)+(Number(t.amount)||0);
- for(const t of list){if(t.date!==d){d=t.date;h+=`<div class="dsep"><span>${esc(dLabel(d))}</span>${tot[d]?`<span>支出 <b>${yen(tot[d])}</b></span>`:''}</div>`}h+=txRow(t)}return h;
+ for(const t of list){if(t.date!==d){d=t.date;h+=`<div class="dsep"><span>${esc(dLabel(d))}</span>${tot[d]?`<span>${tr('支出')} <b>${yen(tot[d])}</b></span>`:''}</div>`}h+=txRow(t)}return h;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.tx[data-id]');if(b)openEdit(b.dataset.id)});
 
@@ -969,14 +1080,15 @@ $('#days').addEventListener('click',e=>{const b=e.target.closest('.day[data-d]')
 $('#clearDay').onclick=()=>{selDay=null;renderCal()};
 $('#settlePill').onclick=()=>{gTab='settle';location.hash='graph'};
 function renderCal(){
- const list=inMonth(cur),[y,mo]=cur.split('-').map(Number);
+ const list=inMonth(cur),[y,mo]=cur.split('-').map(Number),one=solo();
  const s=summary(list),net=s.inc-s.exp,prev=summary(inMonth(shiftM(cur,-1))),pnet=prev.inc-prev.exp,diff=net-pnet;
  $('#bal').innerHTML=(net<0?'−':'')+'<span>¥</span>'+k(Math.abs(net));
- $('#balDiff').textContent=(prev.inc||prev.exp)?`先月より ${diff>=0?'+':'−'}${yen(Math.abs(diff))}`:`収入 ${yen(s.inc)} ・ 支出 ${yen(s.exp)}`;
- $('#money').innerHTML=`<div><b style="color:var(--green)">${yen(s.inc)}</b><small>収入</small></div><div><b>${yen(s.exp)}</b><small>支出</small></div><div><b style="color:var(--c1)">${yen(s.shared)}</b><small>共有の支出</small></div><div><b style="color:var(--c3)">${yen(s.personal)}</b><small>個人の支出</small></div>`;
- const st=settle(list),done=S.stl[cur];
- const sp=$('#settlePill');
- sp.innerHTML=`<svg class="spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${IC.split}</svg><span class="t">${!st.shared?'今月の共有の支出はまだありません':!st.amount?'今月は精算なし（ちょうど半分ずつ）':`精算 ${esc(N(st.from))} → ${esc(N(st.to))} <em>${yen(st.amount)}</em>${done?'（済み）':''}`}</span><span class="go">詳細 ›</span>`;
+ $('#balDiff').textContent=(prev.inc||prev.exp)?tr('先月より {0}',(diff>=0?'+':'−')+yen(Math.abs(diff))):tr('収入 {0} ・ 支出 {1}',yen(s.inc),yen(s.exp));
+ $('#money').innerHTML=`<div><b style="color:var(--green)">${yen(s.inc)}</b><small>${tr('収入')}</small></div><div><b>${yen(s.exp)}</b><small>${tr('支出')}</small></div>`+(one?'':`<div><b style="color:var(--c1)">${yen(s.shared)}</b><small>${tr('共有の支出')}</small></div><div><b style="color:var(--c3)">${yen(s.personal)}</b><small>${tr('個人の支出')}</small></div>`);
+ const st=settle(list,MEM()),done=S.stl[cur];
+ const sp=$('#settlePill');sp.hidden=one;
+ const ft=st.transfers[0],more=st.transfers.length-1;
+ sp.innerHTML=`<svg class="spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${IC.split}</svg><span class="t">${!st.shared?tr('今月の共有の支出はまだありません'):!st.amount?tr(cnt()===2?'今月は精算なし（ちょうど半分ずつ）':'今月は精算なし（ちょうど負担どおり）'):`${tr('精算')} ${esc(N(ft.from))} → ${esc(N(ft.to))} <em>${yen(ft.amount)}</em>${more>0?tr(' ほか{0}件',more):''}${done?tr('（済み）'):''}`}</span><span class="go">${tr('詳細 ›')}</span>`;
  const first=new Date(y,mo-1,1),start=new Date(y,mo-1,1-first.getDay());
  const weeks=Math.ceil((first.getDay()+new Date(y,mo,0).getDate())/7);
  const per={};for(const t of all()){if(isSav(t))continue;const p=per[t.date]||(per[t.date]={e:0,i:0});if(t.kind==='inc')p.i+=Number(t.amount)||0;else p.e+=Number(t.amount)||0}
@@ -985,16 +1097,16 @@ function renderCal(){
   const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
   const ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),p=per[ds];
   const cls=['day',d.getDay()===0?'sun':'',d.getDay()===6?'sat':'',ymOf(ds)!==cur?'out':'',ds===td?'today':'',ds===selDay?'sel':''].filter(Boolean).join(' ');
-  h+=`<button type="button" class="${cls}" data-d="${ds}" aria-label="${esc(dLabel(ds))}${p?' 支出'+k(p.e)+'円 収入'+k(p.i)+'円':''}"><span class="d">${d.getDate()}</span>${p&&p.e?`<small class="e">−${k(p.e)}</small>`:''}${p&&p.i?`<small class="i">+${k(p.i)}</small>`:''}</button>`;
+  h+=`<button type="button" class="${cls}" data-d="${ds}" aria-label="${esc(dLabel(ds))}${p?tr(' 支出{0}円 収入{1}円',k(p.e),k(p.i)):''}"><span class="d">${d.getDate()}</span>${p&&p.e?`<small class="e">−${k(p.e)}</small>`:''}${p&&p.i?`<small class="i">+${k(p.i)}</small>`:''}</button>`;
  }
  $('#days').innerHTML=h;
- $('#calNote').textContent=selDay?'':'日付をタップで絞り込み';
+ $('#calNote').textContent=selDay?'':tr('日付をタップで絞り込み');
  let l=selDay?list.filter(t=>t.date===selDay):list;
- if(query){const q=query.toLowerCase();l=all().filter(t=>(String(t.memo||'')+' '+String(t.cat||'')+' '+String(t.method||'')).toLowerCase().includes(q))}
+ if(query){const q=query.toLowerCase();l=all().filter(t=>(String(t.memo||'')+' '+String(t.cat||'')+' '+cl(t.cat||'')+' '+String(t.method||'')+' '+cl(t.method||'')).toLowerCase().includes(q))}
  sortTx(l);
- $('#listTitle').textContent=query?`「${query}」の検索結果 ${l.length}件`:selDay?dLabel(selDay):'記録 '+l.length+'件';
+ $('#listTitle').textContent=query?tr('「{0}」の検索結果 {1}件',query,l.length):selDay?dLabel(selDay):tr('記録 {0}件',l.length);
  $('#clearDay').hidden=!selDay||!!query;
- $('#calList').innerHTML=l.length?rowsByDay(l):`<div class="empty">${query?'見つかりませんでした':selDay?'この日の記録はありません':'まだ記録がありません'}<br><a href="#add">＋ 記録する</a></div>`;
+ $('#calList').innerHTML=l.length?rowsByDay(l):`<div class="empty">${tr(query?'見つかりませんでした':selDay?'この日の記録はありません':'まだ記録がありません')}<br><a href="#add">${tr('＋ 記録する')}</a></div>`;
 }
 
 /* GRAPH */
@@ -1012,34 +1124,37 @@ function donut(items,total,label){
  for(const it of items){
   const sweep=it.v/total*Math.PI*2,g=Math.min(gap,sweep*.25),a0=a+g,a1=a+sweep-g;
   const L=a1-a0>Math.PI?1:0,[x1,y1]=pt(a0,R),[x2,y2]=pt(a1,R),[x3,y3]=pt(a1,r),[x4,y4]=pt(a0,r);
-  h+=`<path d="M${x1} ${y1}A${R} ${R} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${L} 0 ${x4} ${y4}Z" fill="${it.color}" stroke="${it.color}" stroke-width="7" stroke-linejoin="round"><title>${esc(it.name)} ${yen(it.v)}</title></path>`;
+  h+=`<path d="M${x1} ${y1}A${R} ${R} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${L} 0 ${x4} ${y4}Z" fill="${it.color}" stroke="${it.color}" stroke-width="7" stroke-linejoin="round"><title>${esc(cl(it.name)||tr('未分類'))} ${yen(it.v)}</title></path>`;
   a+=sweep;
  }
  return h+ctr;
 }
 function renderGraph(){
- if(gTab==='budget')gTab='exp';
+ const one=solo();
+ if(gTab==='budget'||(one&&gTab==='settle'))gTab='exp';
+ if(one)gShare='all';
+ $('#gtab button[data-v="settle"]').hidden=one;
  seg($('#gtab'),gTab);seg($('#gshare'),gShare);
  $('#g-exp').hidden=!(gTab==='exp'||gTab==='inc');$('#g-settle').hidden=gTab!=='settle';$('#g-sav').hidden=gTab!=='sav';
  if(gTab==='settle'){renderSettle();return}
  if(gTab==='sav'){renderSav();return}
  const inc=gTab==='inc',c=cfg(),kind=inc?'inc':'exp';
- $('#gshareWrap').hidden=inc;$('#trendCard').hidden=inc;
- $('#donutTitle').textContent=inc?'収入のレポート':'支出のレポート';
+ $('#gshareWrap').hidden=inc||one;$('#trendCard').hidden=inc;$('#trendLeg').hidden=one;
+ $('#donutTitle').textContent=tr(inc?'収入のレポート':'支出のレポート');
  const pick=m=>inMonth(m).filter(t=>inc?t.kind==='inc':t.kind==='exp'&&!isSav(t)&&(gShare==='all'||t.share===gShare));
  const list=pick(cur),prevL=pick(shiftM(cur,-1));
  const by={},pby={};for(const t of list)by[t.cat]=(by[t.cat]||0)+(Number(t.amount)||0);for(const t of prevL)pby[t.cat]=(pby[t.cat]||0)+(Number(t.amount)||0);
  const order=[...(inc?c.incCats:c.expCats.filter(x=>x!==SAV)),...Object.keys(by)].filter((x,i,a)=>a.indexOf(x)===i);
- const items=order.filter(x=>by[x]).map(x=>({name:x||'未分類',v:by[x],color:colorOf(x,kind)})).sort((a,b)=>b.v-a.v);
+ const items=order.filter(x=>by[x]).map(x=>({name:x,v:by[x],color:colorOf(x,kind)})).sort((a,b)=>b.v-a.v);
  const total=items.reduce((s,x)=>s+x.v,0);
- $('#donut').innerHTML=donut(items,total,inc?'収入の合計':gShare==='shared'?'共有の支出':gShare==='personal'?'個人の支出':'支出の合計');
+ $('#donut').innerHTML=donut(items,total,tr(inc?'収入の合計':gShare==='shared'?'共有の支出':gShare==='personal'?'個人の支出':'支出の合計'));
  $('#catTotal').textContent=yen(total);
  const rows=[...items.map(x=>x.name),...order.filter(x=>!by[x])];
  let h='';
  for(const name of rows){
   const v=by[name]||0,col=colorOf(name,kind),pct=total?v/total*100:0,pv=pby[name]||0,open=openCat===name&&v;
   let chg='';if(pv&&v){const d=Math.round((v-pv)/pv*100);if(d)chg=`<span class="pill ${(d>0)!==inc?'up':'dn'}">${d>0?'+':''}${d}%</span>`}
-  h+=`<div class="crow" data-cat="${esc(name)}" role="button" tabindex="0" aria-expanded="${!!open}"><div class="hd">${tile(name,kind)}<span class="nm"><b>${esc(name||'未分類')}</b><small>合計の ${Math.round(pct)}%</small></span><span class="v">${yen(v)}<small>${chg}${chg?'先月比':''}</small></span></div><div class="bar"><i style="width:${pct}%;background:${col}"></i></div>${open?`<div class="sub">${sortTx(list.filter(t=>t.cat===name)).map(txRow).join('')}</div>`:''}</div>`;
+  h+=`<div class="crow" data-cat="${esc(name)}" role="button" tabindex="0" aria-expanded="${!!open}"><div class="hd">${tile(name,kind)}<span class="nm"><b>${esc(cl(name)||tr('未分類'))}</b><small>${tr('合計の {0}%',Math.round(pct))}</small></span><span class="v">${yen(v)}<small>${chg}${chg?tr('先月比'):''}</small></span></div><div class="bar"><i style="width:${pct}%;background:${col}"></i></div>${open?`<div class="sub">${sortTx(list.filter(t=>t.cat===name)).map(txRow).join('')}</div>`:''}</div>`;
  }
  $('#catList').innerHTML=h;
  if(!inc){
@@ -1050,49 +1165,58 @@ function renderGraph(){
 }
 $('#catList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.crow')){e.preventDefault();e.target.click()}});
 function renderSettle(){
- const list=inMonth(cur),s=summary(list),st=settle(list),done=S.stl[cur];
- const nA=esc(N('A')),nB=esc(N('B'));
- let h=`<div class="lbl">${esc(mLabel(cur))}の精算 ${done?'<span class="badge">精算済み</span>':''}</div>`;
- if(!st.shared)h+=`<div class="big" style="font-size:22px;margin:18px 0 6px">共有の支出はまだありません</div><p>＋ボタンで「共有」を選んで記録すると、ここに精算額が出ます。</p>`;
- else if(!st.amount)h+=`<div class="big"><span>¥</span>0</div><p>ちょうど負担どおりなので、精算はいりません。</p>`;
- else{
-  const f=esc(N(st.from)),t=esc(N(st.to));
-  h+=`<div class="flow"><span class="who"><span class="av${st.from==='B'?' b':''}">${esc(N(st.from).slice(0,1))}</span>${f}</span><span class="arrow">→</span><span class="who"><span class="av${st.to==='B'?' b':''}">${esc(N(st.to).slice(0,1))}</span>${t}</span></div>
-  <div class="big"><span>¥</span>${k(st.amount)}</div><p><b>${f}</b> が <b>${t}</b> に ${yen(st.amount)} 渡すと精算できます。</p>`;
+ const ks=MEM(),list=inMonth(cur),s=summary(list),st=settle(list,ks),done=S.stl[cur],two=cnt()===2;
+ const av=x=>`<span class="av${x==='B'?' b':''}"${avStyle(x)}>${esc(N(x).slice(0,1))}</span>`;
+ let h=`<div class="lbl">${tr('{0}の精算',esc(mLabel(cur)))} ${done?`<span class="badge">${tr('精算済み')}</span>`:''}</div>`;
+ if(!st.shared)h+=`<div class="big" style="font-size:22px;margin:18px 0 6px">${tr('共有の支出はまだありません')}</div><p>${tr('＋ボタンで「共有」を選んで記録すると、ここに精算額が出ます。')}</p>`;
+ else if(!st.amount)h+=`<div class="big"><span>¥</span>0</div><p>${tr('ちょうど負担どおりなので、精算はいりません。')}</p>`;
+ else if(st.transfers.length===1){
+  const x=st.transfers[0],f=esc(N(x.from)),to=esc(N(x.to));
+  h+=`<div class="flow"><span class="who">${av(x.from)}${f}</span><span class="arrow">→</span><span class="who">${av(x.to)}${to}</span></div>
+  <div class="big"><span>¥</span>${k(x.amount)}</div><p>${tr('<b>{0}</b> が <b>{1}</b> に {2} 渡すと精算できます。',f,to,yen(x.amount))}</p>`;
+ }else{
+  h+=`<div class="big"><span>¥</span>${k(st.amount)}</div><p>${tr('次の{0}件の受け渡しで精算できます。',st.transfers.length)}</p><div class="tlist">${st.transfers.map(x=>`<div class="tline">${av(x.from)}<b>${esc(N(x.from))}</b><span class="arrow">→</span>${av(x.to)}<b>${esc(N(x.to))}</b><em>${yen(x.amount)}</em></div>`).join('')}</div>`;
  }
  if(st.shared){
   h+='<div class="btnrow" style="margin-top:16px">';
   if(done){
-   const changed=done.amount!==st.amount||(done.from||null)!==st.from;
-   h+=`<span style="align-self:center;font-size:13px">${esc(String(done.at||'').slice(5,10).replace('-','/'))} に精算済み</span><button type="button" class="btn ghost" id="unsettle">取り消す</button></div>`;
-   if(changed)h+=`<div class="alert">精算を記録したあとで、この月の共有の記録が変わりました（記録時 ${esc(done.from?N(done.from)+' → '+N(done.to):'')} ${yen(done.amount)}）。</div>`;
-  }else h+=st.amount?`<button type="button" class="btn" id="settleBtn">精算済みにする</button></div>`:'</div>';
+   const was=done.transfers||(done.amount?[{from:done.from,to:done.to,amount:done.amount}]:[]);
+   const sig=l=>l.map(x=>x.from+'>'+x.to+':'+x.amount).join(',');
+   const changed=sig(was)!==sig(st.transfers);
+   h+=`<span style="align-self:center;font-size:13px">${tr('{0} に精算済み',esc(mdLabel(String(done.at||'').slice(0,10))))}</span><button type="button" class="btn ghost" id="unsettle">${tr('取り消す')}</button></div>`;
+   if(changed)h+=`<div class="alert">${tr('精算を記録したあとで、この月の共有の記録が変わりました（記録時 {0}）。',esc(was.map(x=>N(x.from)+' → '+N(x.to)+' '+yen(x.amount)).join('、')||yen(0)))}</div>`;
+  }else h+=st.amount?`<button type="button" class="btn" id="settleBtn">${tr('精算済みにする')}</button></div>`:'</div>';
  }
  const months=[...new Set(all().filter(t=>t.kind==='exp'&&t.share==='shared').map(t=>ymOf(t.date)))].filter(m=>m!==cur&&!S.stl[m]);
- let other=0;for(const m of months)other+=settle(inMonth(m)).bal;
- if(months.length&&other)h+=`<div class="alert">ほかの月の未精算（${months.length}か月分の合計）：${esc(N(other>0?'B':'A'))} → ${esc(N(other>0?'A':'B'))} ${yen(Math.abs(other))}</div>`;
+ const ob={};for(const m of months){const x=settle(inMonth(m),ks);for(const p of x.keys)ob[p]=(ob[p]||0)+x.bal[p]}
+ const other=settleTransfers(ob,Object.keys(ob).sort((a,b)=>KEYS.indexOf(a)-KEYS.indexOf(b)));
+ if(months.length&&other.length)h+=`<div class="alert">${tr('ほかの月の未精算（{0}か月分の合計）：{1}',months.length,esc(other.map(x=>N(x.from)+' → '+N(x.to)+' '+yen(x.amount)).join('、')))}</div>`;
  $('#hero').innerHTML=h;
- $('#mathBox').innerHTML=st.shared?`<div class="ch"><h2>計算の内訳</h2></div><div class="math"><div><small>共有の支出</small><b>${yen(st.shared)}</b></div><div><small>${nA} の負担</small><b>${yen(st.respA)}</b></div><div><small>${nB} の負担</small><b>${yen(st.respB)}</b></div><div><small>${nA} が支払った</small><b>${yen(st.paidA)}</b></div><div><small>${nB} が支払った</small><b>${yen(st.paidB)}</b></div></div>`:'';
- const sb=$('#settleBtn');if(sb)sb.onclick=()=>put('settlements',cur,{amount:st.amount,from:st.from,to:st.to,shared:st.shared,at:new Date().toISOString(),by:me||''}).then(()=>toast(mLabel(cur)+'を精算済みにしました')).catch(()=>{});
+ const pk=st.keys.filter(x=>ks.includes(x)||st.paid[x]||st.resp[x]);
+ $('#mathBox').innerHTML=st.shared?`<div class="ch"><h2>${tr('計算の内訳')}</h2></div><div class="math"><div><small>${tr('共有の支出')}</small><b>${yen(st.shared)}</b></div>${two?`<div><small>${tr('{0} の負担',esc(N('A')))}</small><b>${yen(st.respA)}</b></div><div><small>${tr('{0} の負担',esc(N('B')))}</small><b>${yen(st.respB)}</b></div><div><small>${tr('{0} が支払った',esc(N('A')))}</small><b>${yen(st.paidA)}</b></div><div><small>${tr('{0} が支払った',esc(N('B')))}</small><b>${yen(st.paidB)}</b></div>`:pk.map(x=>`<div><small>${esc(N(x))}</small><b>${yen(st.resp[x]||0)}</b><small>${tr('負担')} · ${tr('支払った {0}',yen(st.paid[x]||0))}</small></div>`).join('')}</div>`:'';
+ const sb=$('#settleBtn');if(sb)sb.onclick=()=>put('settlements',cur,{amount:st.amount,from:st.from,to:st.to,transfers:st.transfers,shared:st.shared,at:new Date().toISOString(),by:me||''}).then(()=>toast('{0}を精算済みにしました',mLabel(cur))).catch(()=>{});
  const ub=$('#unsettle');if(ub)ub.onclick=()=>del('settlements',cur).then(()=>toast('精算の記録を取り消しました')).catch(()=>{});
- $('#people').innerHTML=`<thead><tr><th></th><th>${nA}</th><th>${nB}</th></tr></thead><tbody>
- <tr><td>収入</td><td class="num">${yen(s.A.inc)}</td><td class="num">${yen(s.B.inc)}</td></tr>
- <tr><td>支払った共有の支出</td><td class="num">${yen(s.A.sharedPaid)}</td><td class="num">${yen(s.B.sharedPaid)}</td></tr>
- <tr><td>共有の負担額</td><td class="num">${yen(st.respA)}</td><td class="num">${yen(st.respB)}</td></tr>
- <tr><td>個人の支出</td><td class="num">${yen(s.A.personal)}</td><td class="num">${yen(s.B.personal)}</td></tr></tbody>`;
+ $('#peopleHead').textContent=grp('ふたりの内訳','メンバーごとの内訳');
+ const cols=[...new Set([...ks,...st.keys.filter(x=>st.paid[x]||st.resp[x]),...KEYS.filter(x=>x!=='A'&&x!=='B'&&s[x]&&(s[x].inc||s[x].personal))])].sort((a,b)=>KEYS.indexOf(a)-KEYS.indexOf(b));
+ const S0={inc:0,sharedPaid:0,personal:0},P=x=>s[x]||S0;
+ $('#people').innerHTML=`<thead><tr><th></th>${cols.map(x=>`<th>${esc(N(x))}</th>`).join('')}</tr></thead><tbody>
+ <tr><td>${tr('収入')}</td>${cols.map(x=>`<td class="num">${yen(P(x).inc)}</td>`).join('')}</tr>
+ <tr><td>${tr('支払った共有の支出')}</td>${cols.map(x=>`<td class="num">${yen(P(x).sharedPaid)}</td>`).join('')}</tr>
+ <tr><td>${tr('共有の負担額')}</td>${cols.map(x=>`<td class="num">${yen(st.resp[x]||0)}</td>`).join('')}</tr>
+ <tr><td>${tr('個人の支出')}</td>${cols.map(x=>`<td class="num">${yen(P(x).personal)}</td>`).join('')}</tr></tbody>`;
 }
 
 /* SAVINGS (貯金) */
-const SMODES=['all','shared','A','B'];
-const smName=x=>x==='all'?'ふたりの合計':x==='shared'?'共有の貯金':N(x)+' の貯金';
+const SMODES=()=>solo()?['all']:['all','shared',...MEM()];
+const smName=x=>x==='all'?grp('ふたりの合計','みんなの合計','合計'):x==='shared'?tr('共有の貯金'):tr('{0} の貯金',N(x));
 const firstMonth=()=>{let f=null;for(const t of all()){const m=ymOf(t.date);if(m&&(!f||m<f))f=m}return f};
 /* monthly savings and running balance for months[], counting everything recorded before the first of them */
 function savSeries(months,mode){
  const f=firstMonth(),out=[];if(!months.length)return out;
  let bal=0;
- if(f){for(let m=f;m<months[0];m=shiftM(m,1))bal+=savingsMonth(inMonth(m))[mode].total}
+ if(f){for(let m=f;m<months[0];m=shiftM(m,1))bal+=savingsMonth(inMonth(m),MEM())[mode].total}
  for(const m of months){
-  const r=savingsMonth(inMonth(m))[mode],has=!!(f&&m>=f&&m<=ymOf(today()));
+  const r=savingsMonth(inMonth(m),MEM())[mode],has=!!(f&&m>=f&&m<=ymOf(today()));
   if(has)bal+=r.total;
   out.push({m,dep:r.dep,left:r.left,total:r.total,bal,has});
  }
@@ -1100,22 +1224,24 @@ function savSeries(months,mode){
 }
 const sgn=v=>(v<0?'−':'+')+yen(Math.abs(v));
 function renderSav(){
- const sm=savingsMonth(inMonth(cur));
+ const sm=savingsMonth(inMonth(cur),MEM()),one=solo();
  const months=[...Array(12)].map((_,i)=>shiftM(cur,i-11)),ser=savSeries(months,'all'),last=ser[ser.length-1];
  const isNow=cur===ymOf(today());
- $('#savHero').innerHTML=`<div class="lbl">${esc(mLabel(cur))}${isNow?'時点':'末'}の貯金残高</div><div class="big">${last.bal<0?'−':''}<span>¥</span>${k(Math.abs(last.bal))}</div>
- <p>${esc(mShort(cur))}の貯金 <b>${sgn(sm.all.total)}</b></p><p style="font-size:13px;opacity:.9">貯金に入れた額 ${yen(sm.all.dep)} ・ 残ったお金 ${sgn(sm.all.left)}</p>`;
+ $('#savHero').innerHTML=`<div class="lbl">${tr(isNow?'{0}時点の貯金残高':'{0}末の貯金残高',esc(mLabel(cur)))}</div><div class="big">${last.bal<0?'−':''}<span>¥</span>${k(Math.abs(last.bal))}</div>
+ <p>${tr('{0}の貯金',esc(mShort(cur)))} <b>${sgn(sm.all.total)}</b></p><p style="font-size:13px;opacity:.9">${tr('貯金に入れた額 {0} ・ 残ったお金 {1}',yen(sm.all.dep),sgn(sm.all.left))}</p>`;
  $('#savLine').innerHTML=lineSVG(ser);
- const per={};for(const x of ['shared','A','B'])per[x]=savSeries([cur],x)[0];
- $('#savWho').innerHTML=['shared','A','B'].map(x=>`<div><small>${esc(x==='shared'?'共有':N(x))}</small><b class="num">${per[x].bal<0?'−':''}${yen(Math.abs(per[x].bal))}</b><em class="${sm[x].total<0?'neg':'pos'}">今月 ${sgn(sm[x].total)}</em></div>`).join('');
- $('#savWhoNote').textContent='残高';
+ $('#savLineNote').textContent=smName('all');
+ const who=['shared',...MEM()],per={};for(const x of who)per[x]=savSeries([cur],x)[0];
+ $('#savWhoHead').hidden=one;$('#savWho').hidden=one;
+ $('#savWho').innerHTML=one?'':who.map(x=>`<div><small>${esc(x==='shared'?tr('共有'):N(x))}</small><b class="num">${per[x].bal<0?'−':''}${yen(Math.abs(per[x].bal))}</b><em class="${sm[x].total<0?'neg':'pos'}">${tr('今月')} ${sgn(sm[x].total)}</em></div>`).join('');
+ $('#savWhoNote').textContent=tr('残高');
  const l=inMonth(cur).filter(isSav);sortTx(l);
- $('#savList').innerHTML=l.length?rowsByDay(l):`<div class="empty">今月はまだ「貯金」の記録がありません<br><a href="#add">＋ 記録する</a></div>`;
+ $('#savList').innerHTML=l.length?rowsByDay(l):`<div class="empty">${tr('今月はまだ「貯金」の記録がありません')}<br><a href="#add">${tr('＋ 記録する')}</a></div>`;
 }
 function lineSVG(ser){
  const W=340,H=170,L=8,R=8,T=18,B=24,pts=ser.filter(x=>x.has);
  const lab=ser.map((x,i)=>{const X=L+(W-L-R)*i/(ser.length-1);return (i%2===ser.length%2||i===ser.length-1)?`<text x="${X.toFixed(1)}" y="${H-6}" text-anchor="middle">${esc(mShort(x.m))}</text>`:''}).join('');
- if(!pts.length)return `<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--track)" stroke-width="2"/>${lab}<text x="${W/2}" y="${H/2}" text-anchor="middle" style="font-size:12px">まだ記録がありません</text>`;
+ if(!pts.length)return `<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--track)" stroke-width="2"/>${lab}<text x="${W/2}" y="${H/2}" text-anchor="middle" style="font-size:12px">${tr('まだ記録がありません')}</text>`;
  const vals=pts.map(x=>x.bal),lo=Math.min(0,...vals),hi=Math.max(1,...vals),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1));
  const P=ser.map((x,i)=>x.has?[L+(W-L-R)*i/(ser.length-1),Y(x.bal)]:null).filter(Boolean);
  const line=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
@@ -1128,7 +1254,7 @@ function lineSVG(ser){
  <text x="${Math.min(lp[0],W-40).toFixed(1)}" y="${Math.max(12,lp[1]-9).toFixed(1)}" text-anchor="middle" style="fill:var(--ink);font-size:11px">${yen(ser[ser.length-1].bal)}</text>${lab}`;
 }
 /* yearly pop-up */
-let yrY=Number(cur.slice(0,4)),yrMode=(()=>{try{const v=pget('ranteru-savmode');if(SMODES.includes(v))return v}catch(e){}return 'all'})();
+let yrY=Number(cur.slice(0,4)),yrMode=(()=>{try{const v=pget('ranteru-savmode');if(v==='all'||v==='shared'||KEYS.includes(v))return v}catch(e){}return 'all'})();
 function openYr(){yrY=Number(cur.slice(0,4));$('#yrDlg').hidden=false;renderYr();$('#yrClose').focus()}
 function closeYr(){$('#yrDlg').hidden=true;$('#yrOpen').focus()}
 $('#yrOpen').onclick=openYr;$('#yrClose').onclick=closeYr;
@@ -1138,19 +1264,21 @@ $('#yrPrev').onclick=()=>{yrY--;renderYr()};$('#yrNext').onclick=()=>{yrY++;rend
 $('#yrMode').addEventListener('change',e=>{yrMode=e.target.value;try{pset('ranteru-savmode',yrMode)}catch(x){}renderYr()});
 function renderYr(){
  if($('#yrDlg').hidden)return;
- $('#yrLabel').textContent=yrY+'年';
- const sel=$('#yrMode');sel.innerHTML=SMODES.map(x=>`<option value="${x}">${esc(smName(x))}</option>`).join('');sel.value=yrMode;
+ $('#yrLabel').textContent=LANG==='en'?String(yrY):yrY+'年';
+ const sm=SMODES();if(!sm.includes(yrMode))yrMode='all';
+ $('#yrModeWrap').hidden=sm.length<2;
+ const sel=$('#yrMode');sel.innerHTML=sm.map(x=>`<option value="${x}">${esc(smName(x))}</option>`).join('');sel.value=yrMode;
  const ic=yrMode==='all'?{col:'#3cb98a',html:`<svg viewBox="0 0 24 24">${IC.piggy}</svg>`}:modeIcon(yrMode),t=$('#yrIc');t.style.background=tint(ic.col,.15);t.style.color=ic.col;t.innerHTML=ic.html;
  const months=[...Array(12)].map((_,i)=>yrY+'-'+pad(i+1)),ser=savSeries(months,yrMode),got=ser.filter(x=>x.has);
  const yt=got.reduce((s,x)=>s+x.total,0),end=got.length?got[got.length-1].bal:savSeries([yrY+'-01'],yrMode)[0].bal;
- $('#yrSum').innerHTML=`<div><small>${yrY}年の貯金</small><b class="num ${yt<0?'neg':'pos'}">${sgn(yt)}</b></div><div><small>${got.length&&got[got.length-1].m<months[11]?esc(mShort(got[got.length-1].m))+'末の残高':'年末の残高'}</small><b class="num">${end<0?'−':''}${yen(Math.abs(end))}</b></div>`;
+ $('#yrSum').innerHTML=`<div><small>${tr('{0}年の貯金',yrY)}</small><b class="num ${yt<0?'neg':'pos'}">${sgn(yt)}</b></div><div><small>${got.length&&got[got.length-1].m<months[11]?tr('{0}末の残高',esc(mShort(got[got.length-1].m))):tr('年末の残高')}</small><b class="num">${end<0?'−':''}${yen(Math.abs(end))}</b></div>`;
  $('#yrChart').innerHTML=yrSVG(ser);
- $('#yrTbl').innerHTML=`<thead><tr><th>月</th><th>その月の貯金</th><th>残高</th></tr></thead><tbody>${ser.map(x=>x.has?`<tr><td>${esc(mShort(x.m))}</td><td class="num"><span class="${x.total<0?'neg':'pos'}">${sgn(x.total)}</span><small>貯金 ${yen(x.dep)} ・ 残り ${sgn(x.left)}</small></td><td class="num">${x.bal<0?'−':''}${yen(Math.abs(x.bal))}</td></tr>`:`<tr class="fut"><td>${esc(mShort(x.m))}</td><td>−</td><td>−</td></tr>`).join('')}</tbody>`;
+ $('#yrTbl').innerHTML=`<thead><tr><th>${tr('月')}</th><th>${tr('その月の貯金')}</th><th>${tr('残高')}</th></tr></thead><tbody>${ser.map(x=>x.has?`<tr><td>${esc(mShort(x.m))}</td><td class="num"><span class="${x.total<0?'neg':'pos'}">${sgn(x.total)}</span><small>${tr('貯金 {0} ・ 残り {1}',yen(x.dep),sgn(x.left))}</small></td><td class="num">${x.bal<0?'−':''}${yen(Math.abs(x.bal))}</td></tr>`:`<tr class="fut"><td>${esc(mShort(x.m))}</td><td>−</td><td>−</td></tr>`).join('')}</tbody>`;
 }
 function yrSVG(ser){
  const W=340,H=210,L=6,R=6,T=16,B=22,n=12,cw=(W-L-R)/n,got=ser.filter(x=>x.has);
  const lab=ser.map((x,i)=>`<text x="${(L+cw*(i+.5)).toFixed(1)}" y="${H-6}" text-anchor="middle">${i+1}</text>`).join('');
- if(!got.length)return `<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--track)" stroke-width="2"/>${lab}<text x="${W/2}" y="${H/2}" text-anchor="middle" style="font-size:12px">この年の記録はまだありません</text>`;
+ if(!got.length)return `<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--track)" stroke-width="2"/>${lab}<text x="${W/2}" y="${H/2}" text-anchor="middle" style="font-size:12px">${tr('この年の記録はまだありません')}</text>`;
  const v=[...got.map(x=>x.total),...got.map(x=>x.bal)],lo=Math.min(0,...v),hi=Math.max(1,...v),Y=a=>T+(H-T-B)*(1-(a-lo)/(hi-lo||1)),z=Y(0);
  let h=`<line x1="${L}" x2="${W-R}" y1="${z.toFixed(1)}" y2="${z.toFixed(1)}" stroke="var(--track)" stroke-width="1.5"/>`;
  ser.forEach((x,i)=>{if(!x.has)return;const y=Y(x.total),top=Math.min(y,z),ht=Math.max(1.5,Math.abs(z-y));h+=`<rect x="${(L+cw*i+cw*.2).toFixed(1)}" y="${top.toFixed(1)}" width="${(cw*.6).toFixed(1)}" height="${ht.toFixed(1)}" rx="4" fill="${x.total<0?'var(--red)':'#3cb98a'}"><title>${esc(mShort(x.m))} ${sgn(x.total)}</title></rect>`});
@@ -1161,15 +1289,22 @@ function yrSVG(ser){
 
 /* BUDGET (予算管理) */
 /* budget kinds: shared = ふたりの共有 (doc id YYYY-MM, as before), A / B = that person's 個人 (doc id YYYY-MM-pA / -pB) */
-const BMODES=['shared','A','B'];
-const budKey=(m,mode)=>mode==='A'||mode==='B'?m+'-p'+mode:m;
-const modeName=x=>x==='shared'?'ふたりの共有':N(x)+' の個人';
-const modeOf=t=>t.share==='shared'?'shared':(t.payer==='B'?'B':'A');
-function bShowList(){try{const v=JSON.parse(pget('ranteru-budshow')||'null');if(Array.isArray(v)){const l=BMODES.filter(x=>v.includes(x));if(l.length)return l}}catch(e){}return [...BMODES]}
-let bMode=(()=>{try{const v=pget('ranteru-budmode');if(BMODES.includes(v))return v}catch(e){}return 'shared'})();
+/* one person: one budget for everything. two or more: the shared budget plus each person's 個人 budget */
+const BMODES=()=>solo()?['shared']:['shared',...MEM()];
+const budKey=(m,mode)=>KEYS.includes(mode)?m+'-p'+mode:m;
+const modeName=x=>x==='shared'?grp('ふたりの共有','みんなの共有','予算'):tr('{0} の個人',N(x));
+const modeOf=t=>solo()||t.share==='shared'?'shared':payerOf(t);
+/* budgets hidden in 予算管理 (per person). Older versions kept the shown ones (ranteru-budshow). */
+function bHidden(){
+ try{const v=JSON.parse(pget('ranteru-budhide')||'null');if(Array.isArray(v))return v}catch(e){}
+ try{const v=JSON.parse(pget('ranteru-budshow')||'null');if(Array.isArray(v)&&v.length)return ['shared','A','B'].filter(x=>!v.includes(x))}catch(e){}
+ return [];
+}
+function bShowList(){const h=bHidden(),l=BMODES().filter(x=>!h.includes(x));return l.length?l:BMODES()}
+let bMode=(()=>{try{const v=pget('ranteru-budmode');if(v==='shared'||KEYS.includes(v))return v}catch(e){}return 'shared'})();
 function budgetFor(m,mode=bMode){const b=S.bud[budKey(m,mode)]||{};return{total:Number(b.total)||0,cats:{...(b.cats||{})}}}
 function budgetActual(list,mode=bMode){return summary(list.filter(t=>t.kind==='exp'&&modeOf(t)===mode))}
-function modeIcon(x){const col=x==='shared'?'#8a7cf0':x==='A'?'#6e8ff3':'#e47fbf';return{col,html:x==='shared'?`<svg viewBox="0 0 24 24">${IC.house}</svg>`:`<b>${esc(N(x).slice(0,1))}</b>`}}
+function modeIcon(x){const col=x==='shared'?'#8a7cf0':mcol(x);return{col,html:x==='shared'?`<svg viewBox="0 0 24 24">${IC.house}</svg>`:`<b>${esc(N(x).slice(0,1))}</b>`}}
 function renderModeSel(){
  const vis=bShowList();if(!vis.includes(bMode))bMode=vis[0];
  const sel=$('#budMode');sel.innerHTML=vis.map(x=>`<option value="${x}">${esc(modeName(x))}</option>`).join('');sel.value=bMode;
@@ -1178,19 +1313,21 @@ function renderModeSel(){
 $('#budMode').addEventListener('change',e=>{bMode=e.target.value;try{pset('ranteru-budmode',bMode)}catch(x){}bOpen=null;$('#totEdit').hidden=true;$('#copyConfirm').hidden=true;renderModeSel();renderBudget()});
 function renderBShow(){
  const vis=bShowList();
- $('#bShow').innerHTML=BMODES.map(x=>{const ic=modeIcon(x);return `<label class="chk"><input type="checkbox" data-bm="${x}"${vis.includes(x)?' checked':''}><span class="tile" style="background:${tint(ic.col,.15)};color:${ic.col}">${ic.html}</span>${esc(modeName(x))}</label>`}).join('');
+ $('#scopeHead').hidden=$('#bShow').hidden=solo();
+ $('#bShow').innerHTML=BMODES().map(x=>{const ic=modeIcon(x);return `<label class="chk"><input type="checkbox" data-bm="${x}"${vis.includes(x)?' checked':''}><span class="tile" style="background:${tint(ic.col,.15)};color:${ic.col}">${ic.html}</span>${esc(modeName(x))}</label>`}).join('');
 }
 $('#bShow').addEventListener('change',e=>{
  const i=e.target.closest('[data-bm]');if(!i)return;
  const l=[...$$('#bShow [data-bm]')].filter(x=>x.checked).map(x=>x.dataset.bm);
  if(!l.length){i.checked=true;toast('1つ以上は表示してください');return}
- try{pset('ranteru-budshow',JSON.stringify(l))}catch(x){}
+ const hid=[...new Set([...bHidden().filter(x=>!BMODES().includes(x)),...[...$$('#bShow [data-bm]')].filter(x=>!x.checked).map(x=>x.dataset.bm)])];
+ try{pset('ranteru-budhide',JSON.stringify(hid))}catch(x){}
  renderModeSel();toast('予算管理の表示を変えました');
 });
 function saveBudget(m,B,msg){
  try{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#v-budget'))ae.blur()}catch(e){}
  const cats={};for(const[x,v]of Object.entries(B.cats))if(Number(v)>0)cats[x]=Number(v);
- return put('budgets',budKey(m,bMode),{total:Number(B.total)||0,cats,updated:Date.now()}).then(()=>{if(msg)toast(msg)});
+ return put('budgets',budKey(m,bMode),{total:Number(B.total)||0,cats,updated:Date.now()}).then(()=>{if(msg)toast(...(Array.isArray(msg)?msg:[msg]))});
 }
 function dialSVG(spent,budget,label){
  const cx=130,cy=122,R=96,a0=135,sweep=270,rad=d=>d*Math.PI/180;
@@ -1207,7 +1344,7 @@ function dialSVG(spent,budget,label){
  ${budget?`<circle cx="${kx}" cy="${ky}" r="11" fill="var(--card)" stroke="${over?'var(--red)':'#a983ee'}" stroke-width="5"/>`:''}
  <text class="t1" x="130" y="98">${esc(label)}</text>
  <text class="t2" x="130" y="138"${over?' style="fill:var(--red)"':''}>${budget?`${left<0?'−':''}<tspan>¥</tspan>${k(Math.abs(left))}`:`<tspan>¥</tspan>${k(spent)}`}</text>
- <text class="t3" x="130" y="162">${budget?(over?'予算を超えています':`予算の ${Math.round(pct)}% を使用`):'今月使った金額'}</text>
+ <text class="t3" x="130" y="162">${budget?(over?tr('予算を超えています'):tr('予算の {0}% を使用',Math.round(pct))):tr('今月使った金額')}</text>
  <text class="t3" x="58" y="222">0</text><text class="t3" x="202" y="222">${budget?k(budget):'—'}</text>`;
 }
 function renderBudget(){
@@ -1219,45 +1356,45 @@ function renderBudget(){
  const catSum=set.reduce((s,x)=>s+Number(B.cats[x]),0),catSpent=set.reduce((s,x)=>s+(a.cats[x]?.total||0),0);
  /* dial: overall budget if set, else sum of category budgets */
  const useTot=B.total>0,db_=useTot?B.total:catSum,ds=useTot?a.exp:catSpent;
- const mn=bMode==='shared'?'共有':N(bMode);
- $('#dial').innerHTML=dialSVG(ds,db_,db_?(useTot?mn+' 全体の残り':mn+' の残り（合計）'):'予算はまだありません');
- $('#totBtn').textContent=useTot?`全体の予算 ${yen(B.total)} ✎`:'全体の予算を設定';
+ const mn=bMode==='shared'?(solo()?'':tr('共有')):N(bMode);
+ $('#dial').innerHTML=dialSVG(ds,db_,db_?(useTot?(mn?tr('{0} 全体の残り',mn):tr('全体の残り')):(mn?tr('{0} の残り（合計）',mn):tr('残り（合計）'))):tr('予算はまだありません'));
+ $('#totBtn').textContent=useTot?tr('全体の予算 {0} ✎',yen(B.total)):tr('全体の予算を設定');
  const L=budLine(db_,ds);
- $('#budStats').innerHTML=`<div><b>${db_?yen(db_):'—'}</b><small>予算</small></div><div><b>${yen(ds)}</b><small>使った</small></div><div><b style="color:${L.over?'var(--red)':'var(--maind)'}">${db_?(L.left<0?'−':'')+yen(Math.abs(L.left)):'—'}</b><small>${L.over?'超過':'残り'}</small></div>`;
+ $('#budStats').innerHTML=`<div><b>${db_?yen(db_):'—'}</b><small>${tr('予算')}</small></div><div><b>${yen(ds)}</b><small>${tr('使った')}</small></div><div><b style="color:${L.over?'var(--red)':'var(--maind)'}">${db_?(L.left<0?'−':'')+yen(Math.abs(L.left)):'—'}</b><small>${tr(L.over?'超過':'残り')}</small></div>`;
  /* pace alert */
  let al='';
  if(db_){const[y,mo]=cur.split('-').map(Number),days=new Date(y,mo,0).getDate(),td=today();
   const el=ymOf(td)===cur?Number(td.slice(8)):ymOf(td)>cur?days:0,exp=el/days*100;
-  if(L.over)al=`<div class="alert">${esc(mLabel(cur))}の予算を ${yen(-L.left)} 超えています。</div>`;
-  else if(el&&L.pct>exp+10)al=`<div class="alert">月の${Math.round(exp)}%が過ぎたところで、予算の${Math.round(L.pct)}%を使っています。</div>`;}
+  if(L.over)al=`<div class="alert">${tr('{0}の予算を {1} 超えています。',esc(mLabel(cur)),yen(-L.left))}</div>`;
+  else if(el&&L.pct>exp+10)al=`<div class="alert">${tr('月の{0}%が過ぎたところで、予算の{1}%を使っています。',Math.round(exp),Math.round(L.pct))}</div>`;}
  $('#budAlert').innerHTML=al;
  const row=x=>{
   const b=Number(B.cats[x])||0,act=a.cats[x]?.total||0,l=budLine(b,act),col=colorOf(x,'exp'),open=bOpen===x;
-  const right=b?`<span class="lf"><small>${l.over?'超過':'残り'}</small><b style="color:${l.over?'var(--red)':'var(--ink)'}">${yen(Math.abs(l.left))}</b></span>`:`<span class="lf"><b>＋ 設定</b></span>`;
-  return `<div class="brow${b?'':' none'}" data-cat="${esc(x)}"><button type="button" class="hd" data-bt="${esc(x)}" aria-expanded="${open}">${tile(x,'exp')}<span class="nm"><b>${esc(x)}</b><small>${b?`${yen(act)} / ${yen(b)}`:act?`使った ${yen(act)}`:'まだ使っていません'}</small></span>${right}</button>${b?`<div class="bar"><i style="width:${Math.min(100,l.pct)}%;background:${l.over?'var(--red)':l.pct>=80?'var(--orange)':`linear-gradient(90deg,${col},${tint(col,.6)})`}"></i></div>`:''}${open?`<div class="bedit"><label>¥<input class="bin" inputmode="numeric" value="${b?b:''}" placeholder="例: 20,000" aria-label="${esc(x)}の予算"></label><button type="button" class="btn pri" data-bsave="${esc(x)}">保存</button>${b?`<button type="button" class="btn dan" data-bdel="${esc(x)}">なしにする</button>`:''}</div>`:''}</div>`;
+  const right=b?`<span class="lf"><small>${tr(l.over?'超過':'残り')}</small><b style="color:${l.over?'var(--red)':'var(--ink)'}">${yen(Math.abs(l.left))}</b></span>`:`<span class="lf"><b>${tr('＋ 設定')}</b></span>`;
+  return `<div class="brow${b?'':' none'}" data-cat="${esc(x)}"><button type="button" class="hd" data-bt="${esc(x)}" aria-expanded="${open}">${tile(x,'exp')}<span class="nm"><b>${esc(cl(x))}</b><small>${b?`${yen(act)} / ${yen(b)}`:act?tr('使った {0}',yen(act)):tr('まだ使っていません')}</small></span>${right}</button>${b?`<div class="bar"><i style="width:${Math.min(100,l.pct)}%;background:${l.over?'var(--red)':l.pct>=80?'var(--orange)':`linear-gradient(90deg,${col},${tint(col,.6)})`}"></i></div>`:''}${open?`<div class="bedit"><label>¥<input class="bin" inputmode="numeric" value="${b?b:''}" placeholder="${tr('例: 20,000')}" aria-label="${esc(tr('{0}の予算',cl(x)))}"></label><button type="button" class="btn pri" data-bsave="${esc(x)}">${tr('保存')}</button>${b?`<button type="button" class="btn dan" data-bdel="${esc(x)}">${tr('なしにする')}</button>`:''}</div>`:''}</div>`;
  };
- $('#budList').innerHTML=set.length?set.map(row).join(''):`<div class="card empty">まだ予算がありません。下のカテゴリーをタップして、${esc(mLabel(cur))}の予算を決めましょう。</div>`;
- $('#noneHead').hidden=!unset.length;$('#noneCount').textContent=unset.length+'件';
+ $('#budList').innerHTML=set.length?set.map(row).join(''):`<div class="card empty">${tr('まだ予算がありません。下のカテゴリーをタップして、{0}の予算を決めましょう。',esc(mLabel(cur)))}</div>`;
+ $('#noneHead').hidden=!unset.length;$('#noneCount').textContent=tr('{0}件',unset.length);
  $('#budNone').innerHTML=unset.map(row).join('');
  const inp=document.querySelector('#v-budget .bin');if(inp&&document.activeElement!==inp&&bOpen&&!inp.dataset.f){inp.dataset.f='1';setTimeout(()=>inp.focus(),30)}
  /* compare */
  const data=[3,2,1,0].map(x=>shiftM(cur,-x)).map(m=>({m,b:budgetFor(m),a:budgetActual(inMonth(m))}));
  const rows=[...new Set([...c.expCats,...data.flatMap(d=>[...Object.keys(d.a.cats),...Object.keys(d.b.cats)])])].filter(x=>data.some(d=>d.a.cats[x]||Number(d.b.cats[x])));
  const cell=(act,b)=>`<td class="num"><span class="${b&&act>b?'bad':''}">${k(act)}</span>${b?`<br><small style="color:var(--mut);font-weight:600">/ ${k(b)}</small>`:''}</td>`;
- $('#budCmp').innerHTML=`<thead><tr><th>カテゴリー</th>${data.map(d=>`<th>${mShort(d.m)}</th>`).join('')}</tr></thead><tbody>`+
-  rows.map(x=>`<tr><td>${esc(x)}</td>${data.map(d=>cell(d.a.cats[x]?.total||0,Number(d.b.cats[x])||0)).join('')}</tr>`).join('')+
-  `<tr class="tot"><td>合計</td>${data.map(d=>cell(d.a.exp,d.b.total)).join('')}</tr></tbody>`;
+ $('#budCmp').innerHTML=`<thead><tr><th>${tr('カテゴリー')}</th>${data.map(d=>`<th>${mShort(d.m)}</th>`).join('')}</tr></thead><tbody>`+
+  rows.map(x=>`<tr><td>${esc(cl(x))}</td>${data.map(d=>cell(d.a.cats[x]?.total||0,Number(d.b.cats[x])||0)).join('')}</tr>`).join('')+
+  `<tr class="tot"><td>${tr('合計')}</td>${data.map(d=>cell(d.a.exp,d.b.total)).join('')}</tr></tbody>`;
 }
 $('#v-budget').addEventListener('click',e=>{
  const t=e.target.closest('[data-bt]');if(t){bOpen=bOpen===t.dataset.bt?null:t.dataset.bt;renderBudget();return}
  const s=e.target.closest('[data-bsave]');if(s){const x=s.dataset.bsave,v=toInt(s.closest('.brow').querySelector('.bin').value);
   if(!v){toast('金額を入力してください');return}
-  const B=budgetFor(cur);B.cats[x]=v;bOpen=null;saveBudget(cur,B,`${x}の予算を ${yen(v)} にしました`).catch(()=>{});return}
- const d=e.target.closest('[data-bdel]');if(d){const x=d.dataset.bdel,B=budgetFor(cur);delete B.cats[x];bOpen=null;saveBudget(cur,B,`${x}の予算をなしにしました`).catch(()=>{});return}
+  const B=budgetFor(cur);B.cats[x]=v;bOpen=null;saveBudget(cur,B,['{0}の予算を {1} にしました',cl(x),yen(v)]).catch(()=>{});return}
+ const d=e.target.closest('[data-bdel]');if(d){const x=d.dataset.bdel,B=budgetFor(cur);delete B.cats[x];bOpen=null;saveBudget(cur,B,['{0}の予算をなしにしました',cl(x)]).catch(()=>{});return}
 });
 $('#v-budget').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.bin')){e.preventDefault();e.target.closest('.brow').querySelector('[data-bsave]').click()}});
 $('#totBtn').onclick=()=>{const ed=$('#totEdit');ed.hidden=!ed.hidden;if(!ed.hidden){const B=budgetFor(cur);$('#budTotal').value=B.total||'';$('#totDel').hidden=!B.total;$('#budTotal').focus()}};
-$('#totSave').onclick=()=>{const v=toInt($('#budTotal').value);if(!v){toast('金額を入力してください');return}const B=budgetFor(cur);B.total=v;$('#totEdit').hidden=true;saveBudget(cur,B,'全体の予算を '+yen(v)+' にしました').catch(()=>{})};
+$('#totSave').onclick=()=>{const v=toInt($('#budTotal').value);if(!v){toast('金額を入力してください');return}const B=budgetFor(cur);B.total=v;$('#totEdit').hidden=true;saveBudget(cur,B,['全体の予算を {0} にしました',yen(v)]).catch(()=>{})};
 $('#budTotal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#totSave').click()}});
 $('#totDel').onclick=()=>{const B=budgetFor(cur);B.total=0;$('#totEdit').hidden=true;saveBudget(cur,B,'全体の予算をなしにしました').catch(()=>{})};
 function copyPrev(){const p=S.bud[budKey(shiftM(cur,-1),bMode)];return saveBudget(cur,{total:Number(p.total)||0,cats:{...(p.cats||{})}},'前月の予算をコピーしました')}
@@ -1281,34 +1418,69 @@ function catList(){return fKind==='inc'?cfg().incCats:cfg().expCats}
 function applyKind(){
  seg($('#kind'),fKind);
  for(const x of $$('.xo'))x.hidden=fKind==='inc';
- $('#payerL').textContent=fKind==='inc'?'受け取った人':'支払った人';
+ if(solo()){$('#shareRow').hidden=true;$('#ratioBox').hidden=true}
+ $('#payerRow').hidden=solo();
+ $('#payerL').textContent=tr(fKind==='inc'?'受け取った人':'支払った人');
  const l=catList();if(!l.includes(fCat)&&!(editId&&fCat))fCat=l[0]||'';
  renderChips();
 }
 function renderChips(){
  const l=catList(),extra=fCat&&!l.includes(fCat)?[fCat]:[];
- $('#cats').innerHTML=[...extra,...l].map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===fCat}">${tile(c,fKind)}<span>${esc(c)}</span></button>`).join('')+'<button type="button" class="addc"><span class="tile"><b>＋</b></span><span>追加</span></button>';
- $('#catVal').innerHTML=fCat?tile(fCat,fKind).replace('class="tile"','class="tile" style="width:30px;height:30px;border-radius:10px"')+esc(fCat):'選んでください';
+ $('#cats').innerHTML=[...extra,...l].map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===fCat}">${tile(c,fKind)}<span>${esc(cl(c))}</span></button>`).join('')+`<button type="button" class="addc"><span class="tile"><b>＋</b></span><span>${tr('追加')}</span></button>`;
+ $('#catVal').innerHTML=fCat?tile(fCat,fKind).replace('class="tile"','class="tile" style="width:30px;height:30px;border-radius:10px"')+esc(cl(fCat)):tr('選んでください');
 }
 function renderPayer(){
- $('#payer').innerHTML=['A','B'].map(x=>`<button type="button" data-v="${x}" aria-pressed="${x===fPayer}">${esc(N(x))}</button>`).join('');
- $('#ratioA').textContent=N('A')+' の負担';$('#ratioBn').textContent=N('B')+' の負担';updRatio();
+ const ks=MEM();if(!ks.includes(fPayer))fPayer=ks[0];
+ const p=$('#payer');p.classList.toggle('many',ks.length>3);
+ p.innerHTML=ks.map(x=>`<button type="button" data-v="${x}" aria-pressed="${x===fPayer}">${esc(N(x))}</button>`).join('');
+ renderRatio();
 }
-function updRatio(){const r=Math.max(0,Math.min(100,Number($('#ratio').value)||0));$('#ratioB').textContent=(100-r)+'%';$('#ratioSum').textContent=r===50?'半分ずつ':N('A')+' '+r+'% : '+N('B')+' '+(100-r)+'%'}
-$('#ratio').oninput=updRatio;
-function renderMethods(sel){const m=cfg().methods,el=$('#method'),v=sel??el.value;el.innerHTML=m.map(x=>`<option>${esc(x)}</option>`).join('')+(v&&!m.includes(v)?`<option>${esc(v)}</option>`:'');el.value=v||m[0]||''}
+/* 共有の負担割合: two people keep the old A % box; three or more get one box each (equal by default) */
+let fSplit=null;
+const eqPcts=ks=>{const n=ks.length,b=Math.floor(100/n);return Object.fromEntries(ks.map((x,i)=>[x,b+(i<100-b*n?1:0)]))};
+const isEq=(ks,v)=>{const e=eqPcts(ks);return ks.every(x=>Number(v[x])===e[x])};
+function splitFor(t){
+ const ks=MEM();if(!t)return eqPcts(ks);
+ const m=shareMap(t),w=Object.fromEntries(ks.map(x=>[x,(m[x]||0)*100]));
+ if(t.split){const v=ks.map(x=>m[x]||0);if(Object.keys(m).every(x=>ks.includes(x))&&v.every(x=>Math.abs(x-v[0])<1e-9))return eqPcts(ks)}
+ return splitRound(100,w,ks);
+}
+function renderRatio(){
+ const ks=MEM(),c=$('#ratioCard');
+ if(ks.length===2){
+  const v=c.querySelector('#ratio')?Number($('#ratio').value):fSplit&&fSplit.A!=null?fSplit.A:50;
+  c.innerHTML=`<label class="row"><span class="lb">${tr('{0} の負担',esc(N('A')))}</span><input type="number" id="ratio" min="0" max="100" step="1" value="${Number.isFinite(v)?v:50}" aria-label="${tr('負担割合')}"><span>%</span></label><div class="row"><span class="lb">${tr('{0} の負担',esc(N('B')))}</span><span class="val" id="ratioB">50%</span></div>`;
+ }else if(ks.length>2){
+  const cur_=Object.fromEntries([...c.querySelectorAll('.rk')].map(i=>[i.dataset.k,i.value]));
+  const v=Object.keys(cur_).length?cur_:(fSplit&&ks.every(x=>x in fSplit)?fSplit:eqPcts(ks));
+  c.innerHTML=ks.map(x=>`<label class="row"><span class="lb">${tr('{0} の負担',esc(N(x)))}</span><input type="number" class="rk" data-k="${x}" min="0" max="100" step="1" value="${Number(v[x])||0}" aria-label="${esc(tr('{0} の負担',N(x)))}"><span>%</span></label>`).join('')+`<div class="row"><span class="lb" id="ratioTot"></span><button type="button" class="btn" id="ratioEq">${tr('均等にする')}</button></div>`;
+ }else c.innerHTML='';
+ updRatio();
+}
+function readSplit(){const o={};for(const i of $$('#ratioCard .rk'))o[i.dataset.k]=Math.max(0,Math.min(100,Math.round(Number(i.value)||0)));return o}
+function updRatio(){
+ const ks=MEM();let txt='';
+ if(ks.length===2){const r=Math.max(0,Math.min(100,Number($('#ratio').value)||0));$('#ratioB').textContent=(100-r)+'%';txt=r===50?tr('半分ずつ'):N('A')+' '+r+'% : '+N('B')+' '+(100-r)+'%'}
+ else if(ks.length>2){const v=readSplit(),sum=ks.reduce((a,x)=>a+v[x],0);txt=isEq(ks,v)?tr('均等'):ks.map(x=>N(x)+' '+v[x]+'%').join(' : ');const el=$('#ratioTot');el.textContent=tr('合計 {0}%',sum);el.style.color=sum===100?'':'var(--red)'}
+ $('#ratioSumm').textContent=tr('共有の負担割合（いまは {0}）',txt);
+}
+$('#ratioCard').addEventListener('input',updRatio);
+$('#ratioCard').addEventListener('click',e=>{if(e.target.closest('#ratioEq')){const e_=eqPcts(MEM());for(const i of $$('#ratioCard .rk'))i.value=e_[i.dataset.k];updRatio()}});
+function renderMethods(sel){const m=cfg().methods,el=$('#method'),v=sel??el.value;el.innerHTML=m.map(x=>`<option value="${esc(x)}">${esc(cl(x))}</option>`).join('')+(v&&!m.includes(v)?`<option value="${esc(v)}">${esc(cl(v))}</option>`:'');el.value=v||m[0]||''}
 $('#newCatAdd').onclick=async()=>{
  const v=$('#newCat').value.trim();if(!v)return;
  const key=fKind==='inc'?'incCats':'expCats',c=cfg();
  if(c[key].includes(v)){fCat=v;renderChips();$('#newCatRow').hidden=true;$('#newCat').value='';toggleCats(false);return}
  if(db&&!cfgSure){toast('設定を読み込み中です。少し待ってください');return}
- try{const n=strip(c);n[key]=[...c[key],v];await put('meta','settings',n);fCat=v;$('#newCat').value='';$('#newCatRow').hidden=true;renderChips();toggleCats(false);toast('カテゴリー「'+v+'」を追加しました')}catch(e){}
+ try{const n=strip(c);n[key]=[...c[key],v];await put('meta','settings',n);fCat=v;$('#newCat').value='';$('#newCatRow').hidden=true;renderChips();toggleCats(false);toast('カテゴリー「{0}」を追加しました',v)}catch(e){}
 };
 $('#newCat').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#newCatAdd').click()}});
 function lastPayer(){try{return pget('ranteru-payer')}catch(e){return null}}
 /* amount input: commas while typing, and foreign money (tap ¥) */
 const ALLCUR=[['JPY','¥',0,'日本円'],['USD','$',2,'アメリカ・ドル'],['EUR','€',2,'ユーロ'],['GBP','£',2,'イギリス・ポンド'],['NZD','NZ$',2,'ニュージーランド・ドル'],['AUD','A$',2,'オーストラリア・ドル'],['CAD','C$',2,'カナダ・ドル'],['CHF','CHF',2,'スイス・フラン'],['KRW','₩',0,'韓国ウォン'],['CNY','元',2,'中国人民元'],['HKD','HK$',2,'香港ドル'],['MOP','MOP$',2,'マカオ・パタカ'],['TWD','NT$',2,'台湾ドル'],['THB','฿',2,'タイ・バーツ'],['SGD','S$',2,'シンガポール・ドル'],['MYR','RM',2,'マレーシア・リンギット'],['IDR','Rp',0,'インドネシア・ルピア'],['PHP','₱',2,'フィリピン・ペソ'],['VND','₫',0,'ベトナム・ドン'],['KHR','៛',0,'カンボジア・リエル'],['LAK','₭',0,'ラオス・キープ'],['MMK','K',0,'ミャンマー・チャット'],['INR','₹',2,'インド・ルピー'],['LKR','Rs',2,'スリランカ・ルピー'],['NPR','Rs',2,'ネパール・ルピー'],['MVR','Rf',2,'モルディブ・ルフィヤ'],['MNT','₮',0,'モンゴル・トゥグルグ'],['AED','AED',2,'UAEディルハム'],['QAR','QAR',2,'カタール・リヤル'],['SAR','SAR',2,'サウジアラビア・リヤル'],['ILS','₪',2,'イスラエル・シェケル'],['TRY','₺',2,'トルコ・リラ'],['EGP','E£',2,'エジプト・ポンド'],['MAD','MAD',2,'モロッコ・ディルハム'],['ZAR','R',2,'南アフリカ・ランド'],['KES','KSh',2,'ケニア・シリング'],['SEK','kr',2,'スウェーデン・クローナ'],['NOK','kr',2,'ノルウェー・クローネ'],['DKK','kr',2,'デンマーク・クローネ'],['ISK','kr',0,'アイスランド・クローナ'],['PLN','zł',2,'ポーランド・ズウォティ'],['CZK','Kč',2,'チェコ・コルナ'],['HUF','Ft',0,'ハンガリー・フォリント'],['RON','lei',2,'ルーマニア・レウ'],['BGN','лв',2,'ブルガリア・レフ'],['RSD','дин',0,'セルビア・ディナール'],['UAH','₴',2,'ウクライナ・フリヴニャ'],['GEL','₾',2,'ジョージア・ラリ'],['MXN','Mex$',2,'メキシコ・ペソ'],['BRL','R$',2,'ブラジル・レアル'],['ARS','AR$',2,'アルゼンチン・ペソ'],['CLP','CLP$',0,'チリ・ペソ'],['PEN','S/',2,'ペルー・ソル'],['COP','COL$',0,'コロンビア・ペソ'],['CRC','₡',0,'コスタリカ・コロン'],['FJD','FJ$',2,'フィジー・ドル'],['XPF','F',0,'CFPフラン（タヒチ・ニューカレドニア）']];
 const curInfo=c=>ALLCUR.find(x=>x[0]===c)||(c&&/^[A-Z]{3}$/.test(c)?[c,c,2,c]:ALLCUR[0]);
+let curDN=null;
+const curName=c=>{if(LANG!=='en')return curInfo(c)[3];try{curDN=curDN||new Intl.DisplayNames(['en'],{type:'currency'});return curDN.of(c)||c}catch(e){return c==='JPY'?'Japanese yen':c}};
 const pickList=()=>[...new Set(['JPY',...cfg().curs,...(fCur!=='JPY'?[fCur]:[])])];
 let fCur='JPY';
 const normNum=v=>String(v??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[．。]/g,'.');
@@ -1325,14 +1497,14 @@ function sizeAmt(){const i=$('#amount'),n=(i.value||i.placeholder).length;i.styl
 function fxMem(){try{return JSON.parse(pget('ranteru-fx')||'{}')||{}}catch(e){return{}}}
 function fxUpdate(){
  const on=fCur!=='JPY',[c,sym]=curInfo(fCur);
- const b=$('#curBtn');b.textContent=sym;b.classList.toggle('small',sym.length>1);b.setAttribute('aria-label','通貨を変える（いまは'+(on?c:'日本円')+'）');
+ const b=$('#curBtn');b.textContent=sym;b.classList.toggle('small',sym.length>1);b.setAttribute('aria-label',tr('通貨を変える（いまは{0}）',on?c:curName('JPY')));
  $('#amount').inputMode=curInfo(fCur)[2]?'decimal':'numeric';
  $('#fxLine').hidden=!on;if(!on)return;
  $('#fxUnit').textContent='1 '+c+' = ¥';
  const r=parseAmt($('#fxRate').value),a=parseAmt($('#amount').value);
  $('#fxJpy').textContent=r?yen(Math.round(a*r)):'¥—';
  const m=fxMem()[c],t=editId&&S.tx.get(editId);
- $('#fxNote').textContent=t&&t.fx&&t.fx.cur===c?`保存時のレート：${t.fx.on?t.fx.on.slice(5).replace('-','/')+' の':''}1 ${c} = ¥${t.fx.rate}`:m?`前回のレート（${String(m.d||'').slice(5).replace('-','/')}）を入れています。今日のレートに直してください`:'今日のレートを入れてください（例：1 USD = 150 円なら 150）';
+ $('#fxNote').textContent=t&&t.fx&&t.fx.cur===c?tr('保存時のレート：{0}1 {1} = ¥{2}',t.fx.on?tr('{0} の',mdLabel(t.fx.on)):'',c,t.fx.rate):m?tr('前回のレート（{0}）を入れています。今日のレートに直してください',mdLabel(m.d)):tr('今日のレートを入れてください（例：1 USD = 150 円なら 150）');
 }
 function setCur(c,keepVal){
  const prev=fCur;fCur=curInfo(c)[0];
@@ -1340,25 +1512,27 @@ function setCur(c,keepVal){
  if(fCur!=='JPY'&&(prev!==fCur||!$('#fxRate').value)){const m=fxMem()[fCur];$('#fxRate').value=m&&m.r?String(m.r):''}
  renderCurPick();fxUpdate();sizeAmt();
 }
-function renderCurPick(){$('#curPick').innerHTML=pickList().map(c=>{const[,s,,n]=curInfo(c);return `<button type="button" data-c="${esc(c)}" aria-pressed="${c===fCur}" title="${esc(n)}">${esc(s)} ${esc(c)}</button>`}).join('')+'<a href="#settings" class="curmore">＋ 通貨を追加</a>'}
+function renderCurPick(){$('#curPick').innerHTML=pickList().map(c=>{const s=curInfo(c)[1];return `<button type="button" data-c="${esc(c)}" aria-pressed="${c===fCur}" title="${esc(curName(c))}">${esc(s)} ${esc(c)}</button>`}).join('')+`<a href="#settings" class="curmore">${tr('＋ 通貨を追加')}</a>`}
 $('#curBtn').onclick=()=>{const p=$('#curPick');p.hidden=!p.hidden;$('#curBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)renderCurPick()};
 $('#curPick').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;setCur(b.dataset.c);$('#curPick').hidden=true;$('#curBtn').setAttribute('aria-expanded','false');(fCur!=='JPY'&&!$('#fxRate').value?$('#fxRate'):$('#amount')).focus()};
 $('#amount').addEventListener('input',e=>{const i=e.target,v=fmtTyping(i.value,fCur);if(v!==i.value){i.value=v;try{i.setSelectionRange(v.length,v.length)}catch(x){}}sizeAmt();fxUpdate()});
 $('#fxRate').addEventListener('input',e=>{const i=e.target,v=normNum(i.value).replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');if(v!==i.value)i.value=v;fxUpdate()});
 function prepNew(reset){
- editId=null;$('#saveBtn').textContent='保存';$('#editBtns').hidden=true;$('#delConfirm').hidden=true;$('#editChip').hidden=true;$('#formNote').textContent='';$('#formNote').className='note';
+ editId=null;$('#saveBtn').textContent=tr('保存');$('#editBtns').hidden=true;$('#delConfirm').hidden=true;$('#editChip').hidden=true;$('#formNote').textContent='';$('#formNote').className='note';
  if(!reset&&$('#amount').value)return;
- fKind='exp';$('#amount').value='';$('#memo').value='';$('#date').value=today();$('#curPick').hidden=true;setCur('JPY');$('#ratio').value=50;$('#ratioBox').open=false;
- fPayer=myLetter()||lastPayer()||'A';if(!['A','B'].includes(fPayer))fPayer='A';
+ fKind='exp';$('#amount').value='';$('#memo').value='';$('#date').value=today();$('#curPick').hidden=true;setCur('JPY');fSplit=null;$('#ratioCard').innerHTML='';$('#ratioBox').open=false;
+ fPayer=myLetter()||lastPayer()||'A';if(!MEM().includes(fPayer))fPayer='A';
  fShare='shared';fCat='';seg($('#share'),fShare);renderPayer();renderMethods();applyKind();toggleCats(false);
 }
 function openEdit(id){
  const t=S.tx.get(id);if(!t)return;
- editId=id;fKind=t.kind==='inc'?'inc':'exp';fShare=t.share==='personal'?'personal':'shared';fPayer=t.payer==='B'?'B':'A';fCat=t.cat||'';
+ editId=id;fKind=t.kind==='inc'?'inc':'exp';fShare=t.share==='personal'?'personal':'shared';fPayer=payerOf(t);fCat=t.cat||'';
  if(t.fx&&t.fx.cur&&t.fx.cur!=='JPY'){fCur=t.fx.cur;$('#fxRate').value=String(t.fx.rate||'');$('#amount').value=fmtAmt(t.fx.amt,t.fx.cur);setCur(t.fx.cur,true)}else{$('#amount').value=Number(t.amount)?fmtAmt(t.amount,'JPY'):'';setCur('JPY',true)}
- $('#curPick').hidden=true;$('#memo').value=t.memo||'';$('#date').value=t.date||today();$('#ratio').value=ratioOf(t);$('#ratioBox').open=ratioOf(t)!==50;
+ $('#curPick').hidden=true;$('#memo').value=t.memo||'';$('#date').value=t.date||today();
+ fSplit=MEM().length===2?{A:Math.round((shareMap(t).A||0)*100)}:splitFor(t);$('#ratioCard').innerHTML='';
+ $('#ratioBox').open=t.kind==='exp'&&t.share==='shared'&&(MEM().length===2?fSplit.A!==50:!isEq(MEM(),fSplit));
  seg($('#share'),fShare);renderPayer();renderMethods(t.method||'');applyKind();toggleCats(false);
- $('#saveBtn').textContent='変更を保存';$('#editBtns').hidden=false;$('#delConfirm').hidden=true;$('#editChip').hidden=false;$('#formNote').textContent='';
+ $('#saveBtn').textContent=tr('変更を保存');$('#editBtns').hidden=false;$('#delConfirm').hidden=true;$('#editChip').hidden=false;$('#formNote').textContent='';
  if(location.hash!=='#add')location.hash='add';else show('add');
 }
 $('#cancelEdit').onclick=()=>{editId=null;prepNew(true);history.back()};
@@ -1368,24 +1542,33 @@ $('#delYes').onclick=async()=>{if(!editId)return;try{await del('tx',editId);toas
 $('#f').addEventListener('submit',async e=>{
  e.preventDefault();
  const note=$('#formNote'),fxOn=fCur!=='JPY',fAmt=parseAmt($('#amount').value),fRate=parseAmt($('#fxRate').value);
- if(fxOn&&fAmt&&!fRate){note.textContent='日本円へのレートを入れてください';note.className='note err';$('#fxRate').focus();return}
+ if(fxOn&&fAmt&&!fRate){note.textContent=tr('日本円へのレートを入れてください');note.className='note err';$('#fxRate').focus();return}
  const amount=fxOn?Math.round(fAmt*fRate):toInt($('#amount').value);
- if(!amount){note.textContent='金額を入力してください';note.className='note err';$('#amount').focus();return}
- if(!fCat){note.textContent='カテゴリーを選んでください';note.className='note err';toggleCats(true);return}
+ if(!amount){note.textContent=tr('金額を入力してください');note.className='note err';$('#amount').focus();return}
+ if(!fCat){note.textContent=tr('カテゴリーを選んでください');note.className='note err';toggleCats(true);return}
+ const ks=MEM(),one=ks.length===1,payer=one?'A':fPayer,share=one?'shared':fShare;
+ let split=null;
+ if(fKind==='exp'&&share==='shared'&&ks.length>2){const v=readSplit(),sum=ks.reduce((a,x)=>a+v[x],0);
+  if(isEq(ks,v))split=Object.fromEntries(ks.map(x=>[x,1]));
+  else if(sum!==100){note.textContent=tr('負担割合の合計を100%にしてください（いまは {0}%）',sum);note.className='note err';$('#ratioBox').open=true;return}
+  else split=Object.fromEntries(ks.filter(x=>v[x]>0).map(x=>[x,v[x]]));}
  const date=$('#date').value||today(),old=editId?S.tx.get(editId):null;
- const rec={kind:fKind,date,amount,cat:fCat,memo:$('#memo').value.trim().slice(0,100),payer:fPayer,ts:old?.ts||Date.now(),by:old?.by||me||'',updated:Date.now()};
+ const rec={kind:fKind,date,amount,cat:fCat,memo:$('#memo').value.trim().slice(0,100),payer,ts:old?.ts||Date.now(),by:old?.by||me||'',updated:Date.now()};
  if(fxOn){const keep=old&&old.fx&&old.fx.cur===fCur&&old.fx.rate===fRate;rec.fx={cur:fCur,amt:fAmt,rate:fRate,on:keep&&old.fx.on?old.fx.on:today()};try{const m=fxMem();m[fCur]={r:fRate,d:today()};pset('ranteru-fx',JSON.stringify(m))}catch(x){}}
- if(fKind==='exp'){rec.share=fShare;rec.method=$('#method').value;rec.ratioA=fShare==='shared'?Math.max(0,Math.min(100,Math.round(Number($('#ratio').value)||0))):100}
+ if(fKind==='exp'){rec.share=share;rec.method=$('#method').value;
+  if(split)rec.split=split;
+  else rec.ratioA=share==='shared'&&ks.length===2?Math.max(0,Math.min(100,Math.round(Number($('#ratio').value)||0))):share==='shared'&&one?100:share==='shared'?50:100}
  const id=editId||newId();
  $('#saveBtn').disabled=true;
  try{
   await put('tx',id,rec);
-  try{pset('ranteru-payer',fPayer)}catch(x){}
+  try{if(!one)pset('ranteru-payer',fPayer)}catch(x){}
   if(editId){toast('変更を保存しました');editId=null;prepNew(true);location.hash='cal'}
   else{
-   let msg=`${fKind==='inc'?'収入':fCat===SAV?(fShare==='shared'?'共有の貯金':'個人の貯金'):fShare==='shared'?'共有の支出':'個人の支出'} ${yen(amount)}${fxOn?`（${fCur} ${fmtAmt(fAmt,fCur)}）`:''} を保存しました`;
+   const what=fKind==='inc'?'収入':one?(fCat===SAV?'貯金':'支出'):fCat===SAV?(share==='shared'?'共有の貯金':'個人の貯金'):share==='shared'?'共有の支出':'個人の支出';
+   let msg=tr('{0} {1}{2} を保存しました',tr(what),yen(amount),fxOn?`（${fCur} ${fmtAmt(fAmt,fCur)}）`:'');
    if(fKind==='exp'){const m=ymOf(date),md=modeOf(rec),b=Number(budgetFor(m,md).cats[fCat])||0;
-    if(b){const sp=budgetActual(inMonth(m),md).cats[fCat]?.total||0,l=b-sp;msg+=`。${fCat}（${md==='shared'?'共有':N(md)}）の残り ${l<0?'−':''}${yen(Math.abs(l))}`}}
+    if(b){const sp=budgetActual(inMonth(m),md).cats[fCat]?.total||0,l=b-sp;msg+=tr('。{0}（{1}）の残り {2}',cl(fCat),md==='shared'?(one?tr('予算'):tr('共有')):N(md),(l<0?'−':'')+yen(Math.abs(l)))}}
    toast(msg);$('#amount').value='';sizeAmt();fxUpdate();$('#memo').value='';note.textContent='';if(ymOf(date)!==cur){cur=ymOf(date);monthChanged()}}
  }catch(x){}
  finally{$('#saveBtn').disabled=false}
@@ -1393,23 +1576,26 @@ $('#f').addEventListener('submit',async e=>{
 
 /* SETTINGS */
 let draft=null;
-const strip=c=>({names:{...c.names},uids:{...c.uids},expCats:[...c.expCats],incCats:[...c.incCats],methods:[...c.methods],budgetScope:c.budgetScope,curs:[...c.curs]});
+const strip=c=>({count:c.count,names:{...c.names},uids:{...c.uids},expCats:[...c.expCats],incCats:[...c.incCats],methods:[...c.methods],budgetScope:c.budgetScope,curs:[...c.curs]});
 function fillSettings(force){const box=$('#v-settings');if(!force&&draft&&box.contains(document.activeElement))return;draft=strip(cfg());drawSettings()}
 function drawSettings(){
  const d=draft;
- $('#peopleSet').innerHTML=['A','B'].map(x=>`<div class="person"><span class="av${x==='B'?' b':''}">${x}</span><input data-name="${x}" maxlength="12" value="${esc(d.names[x])}" aria-label="${x}の名前">${me?(d.uids[x]===me?'<span class="me">あなた</span>':`<button type="button" class="btn" data-me="${x}">これは私</button>`):''}</div>`).join('');
- const tl=(id,key,kind)=>{$(id).innerHTML=d[key].map((v,i)=>`<span>${kind?tile(v,kind):''}${kind?'':'&nbsp;&nbsp;'}${esc(v)}${key==='expCats'&&v===SAV?'<small class="fixed">貯金として数えます</small>':`<button type="button" data-del="${key}" data-i="${i}" aria-label="${esc(v)}を削除">×</button>`}</span>`).join('')};
+ const n=Math.max(1,Math.min(8,Number(d.count)||2));
+ $('#peopleSet').innerHTML=`<div class="cntrow"><span class="lbl"><b>${tr('人数')}</b><small>${tr(n===1?'ひとりで使う':n===2?'ふたりで使う':'家族やグループで使う')}</small></span><div class="scale"><button type="button" class="sbtn" id="cntDn" aria-label="${tr('人数を減らす')}"${n<=1?' disabled':''}>−</button><output id="cntVal">${tr('{0}人',n)}</output><button type="button" class="sbtn" id="cntUp" aria-label="${tr('人数を増やす')}"${n>=8?' disabled':''}>＋</button></div></div>`+
+ KEYS.slice(0,n).map(x=>`<div class="person"><span class="av${x==='B'?' b':''}"${x!=='A'&&x!=='B'?` style="background:${mcol(x)}"`:''}>${x}</span><input data-name="${x}" maxlength="12" value="${esc(d.names[x])}" aria-label="${esc(tr('{0}の名前',x))}">${me?(d.uids[x]===me?`<span class="me">${tr('あなた')}</span>`:`<button type="button" class="btn" data-me="${x}">${tr('これは私')}</button>`):''}</div>`).join('');
+ const tl=(id,key,kind)=>{$(id).innerHTML=d[key].map((v,i)=>`<span>${kind?tile(v,kind):''}${kind?'':'&nbsp;&nbsp;'}${esc(cl(v))}${key==='expCats'&&v===SAV?`<small class="fixed">${tr('貯金として数えます')}</small>`:`<button type="button" data-del="${key}" data-i="${i}" aria-label="${esc(tr('{0}を削除',cl(v)))}">×</button>`}</span>`).join('')};
  tl('#lExp','expCats','exp');tl('#lInc','incCats','inc');tl('#lMet','methods','');
- $('#lCur').innerHTML=d.curs.length?d.curs.map((c,i)=>{const[,sy,,n]=curInfo(c);return `<span><b class="cs">${esc(sy)}</b>${esc(c)} <small>${esc(n)}</small><button type="button" data-del="curs" data-i="${i}" aria-label="${esc(n)}を削除">×</button></span>`}).join(''):'<small class="hint">まだありません（日本円だけ）</small>';
- const cs=$('#iCur');cs.innerHTML='<option value="">通貨を選ぶ</option>'+ALLCUR.filter(x=>x[0]!=='JPY'&&!d.curs.includes(x[0])).map(([c,sy,,n])=>`<option value="${c}">${esc(n)}（${c} ${esc(sy)}）</option>`).join('');
+ $('#lCur').innerHTML=d.curs.length?d.curs.map((c,i)=>{const sy=curInfo(c)[1],nm=curName(c);return `<span><b class="cs">${esc(sy)}</b>${esc(c)} <small>${esc(nm)}</small><button type="button" data-del="curs" data-i="${i}" aria-label="${esc(tr('{0}を削除',nm))}">×</button></span>`}).join(''):`<small class="hint">${tr('まだありません（日本円だけ）')}</small>`;
+ const cs=$('#iCur');cs.innerHTML=`<option value="">${tr('通貨を選ぶ')}</option>`+ALLCUR.filter(x=>x[0]!=='JPY'&&!d.curs.includes(x[0])).map(([c,sy])=>`<option value="${c}">${esc(curName(c))}${LANG==='en'?` (${c} ${esc(sy)})`:`（${c} ${esc(sy)}）`}</option>`).join('');
  renderBShow();
- $('#setNote').textContent=me?'「これは私」を押すと、入力のときに自分が最初から選ばれます。':'';
+ $('#setNote').textContent=me&&n>1?tr('「これは私」を押すと、入力のときに自分が最初から選ばれます。'):'';
 }
-const pending=()=>{$('#setNote').textContent='「設定を保存」で確定します。'};
+const pending=()=>{$('#setNote').textContent=tr('「設定を保存」で確定します。')};
 $('#v-settings').addEventListener('click',e=>{
- const m=e.target.closest('[data-me]');if(m){const x=m.dataset.me,o=x==='A'?'B':'A';syncDraft();draft.uids[x]=me;if(draft.uids[o]===me)draft.uids[o]='';drawSettings();
-  const base=strip(cfg());base.uids={...base.uids,[x]:me};if(base.uids[o]===me)base.uids[o]='';
-  put('meta','settings',{...base,updated:Date.now()}).then(()=>{toast(N(x)+' をあなたとして保存しました');if(!editId&&!$('#amount').value){fPayer=x;renderPayer()}}).catch(()=>{});return}
+ const cb=e.target.closest('#cntUp,#cntDn');if(cb){syncDraft();draft.count=Math.max(1,Math.min(8,(Number(draft.count)||2)+(cb.id==='cntUp'?1:-1)));drawSettings();pending();setTimeout(()=>{const b=$('#'+cb.id);if(b&&!b.disabled)b.focus()},0);return}
+ const m=e.target.closest('[data-me]');if(m){const x=m.dataset.me;syncDraft();for(const o of KEYS)if(draft.uids[o]===me)draft.uids[o]='';draft.uids[x]=me;drawSettings();
+  const base=strip(cfg());base.uids={...base.uids};for(const o of KEYS)if(base.uids[o]===me)base.uids[o]='';base.uids[x]=me;
+  put('meta','settings',{...base,updated:Date.now()}).then(()=>{toast('{0} をあなたとして保存しました',N(x));if(!editId&&!$('#amount').value){fPayer=x;renderPayer()}}).catch(()=>{});return}
  const dd=e.target.closest('[data-del]');if(dd){syncDraft();draft[dd.dataset.del].splice(Number(dd.dataset.i),1);drawSettings();pending();return}
  const ad=e.target.closest('[data-add]');if(ad){const key=ad.dataset.add,inp=ad.previousElementSibling,v=inp.value.trim();if(v&&!draft[key].includes(v)){syncDraft();draft[key].push(v);inp.value='';drawSettings();pending()}}
 });
@@ -1419,7 +1605,14 @@ $('#setSave').onclick=async()=>{
  syncDraft();
  if(db&&!cfgSure){toast('設定を読み込み中です。少し待ってください');return}
  if(!draft.expCats.length||!draft.methods.length||!draft.incCats.length){toast('カテゴリーと支払方法は1つ以上残してください');return}
- try{await put('meta','settings',{...draft,updated:Date.now()});toast('設定を保存しました');fillSettings(true)}catch(x){}
+ const n=Math.max(1,Math.min(8,Number(draft.count)||2));draft.count=n;
+ /* the number of people who can join with the invite code follows 人数 */
+ if(mode==='cloud'&&hh&&(n!==cnt()||(hh.max&&hh.max!==n))){
+  if(hh.members&&n<hh.members){toast('{0}人が参加しているので、{1}人より少なくできません',hh.members,hh.members);return}
+  try{const {data,error}=await sb.rpc('set_household_size',{n});if(error)throw error;const h=Array.isArray(data)?data[0]:data;if(h&&h.max_members)hh.max=h.max_members}
+  catch(x){toast(sizeError(x));return}
+ }
+ try{await put('meta','settings',{...draft,updated:Date.now()});toast('設定を保存しました');fillSettings(true);renderAcct()}catch(x){}
 };
 $('#setReset').onclick=()=>fillSettings(true);
 function exportList(){
@@ -1428,21 +1621,23 @@ function exportList(){
 }
 $('#xSave').onclick=async()=>{
  const l=exportList();if(!l.length){toast('条件に合う記録がありません');return}
- try{await dl.save({filename:'ranteru_'+($('#xFrom').value||'all')+'_'+($('#xTo').value||'all')+'.csv',data:toCSV(l,cfg().names)});$('#xNote').textContent=l.length+'件を書き出しました。'}
- catch(e){$('#xNote').textContent=e&&e.code==='declined'?'ダウンロードを取りやめました。':'ダウンロードできませんでした。「コピー」をお使いください。'}
+ try{await dl.save({filename:'ranteru_'+($('#xFrom').value||'all')+'_'+($('#xTo').value||'all')+'.csv',data:toCSV(l,cfg().names,LANG)});$('#xNote').textContent=tr('{0}件を書き出しました。',l.length)}
+ catch(e){$('#xNote').textContent=tr(e&&e.code==='declined'?'ダウンロードを取りやめました。':'ダウンロードできませんでした。「コピー」をお使いください。')}
 };
 $('#xCopy').onclick=async()=>{
  const l=exportList();if(!l.length){toast('条件に合う記録がありません');return}
- try{await navigator.clipboard.writeText(toCSV(l,cfg().names).replace(/^﻿/,''));$('#xNote').textContent=l.length+'件をコピーしました。表計算ソフトに貼り付けられます。'}
- catch(e){$('#xNote').textContent='コピーできませんでした。'}
+ try{await navigator.clipboard.writeText(toCSV(l,cfg().names,LANG).replace(/^\uFEFF/,''));$('#xNote').textContent=tr('{0}件をコピーしました。表計算ソフトに貼り付けられます。',l.length)}
+ catch(e){$('#xNote').textContent=tr('コピーできませんでした。')}
 };
-function fillXCat(){const c=cfg(),opts=[...new Set([...c.expCats,...c.incCats,...all().map(t=>t.cat).filter(Boolean)])],el=$('#xCat'),v=el.value;el.innerHTML='<option value="">すべて</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');el.value=opts.includes(v)?v:''}
+function fillXCat(){const c=cfg(),opts=[...new Set([...c.expCats,...c.incCats,...all().map(t=>t.cat).filter(Boolean)])],el=$('#xCat'),v=el.value;el.innerHTML=`<option value="">${tr('すべて')}</option>`+opts.map(o=>`<option value="${esc(o)}">${esc(cl(o))}</option>`).join('');el.value=opts.includes(v)?v:''}
 let shareHtml='';
 function renderShareHelp(){
+ const n=cnt();
  const h=mode==='cloud'
-  ?'<p>記録は Supabase に保存され、ふたりの画面に自動で反映されます。</p><p>もうひとりは、このページを開いて自分のメールアドレスで<b>新規登録</b>し、下の<b>招待コード</b>で参加してください。ひとつの家計簿に参加できるのはふたりまでです。</p>'
-  :mode==='local'?(CONF_OK?'<p>いまは<b>この端末のブラウザだけ</b>に保存しています。</p>':'<p>いまは<b>この端末のブラウザだけ</b>に保存しています。ふたりで共有するには、index.html の <b>RANTERU_CONFIG</b> に Supabase の Project URL と anon key を入れてください（README を参照）。</p>')
-  :'<p>接続中…</p>';
+  ?(n===1?tr('<p>記録は Supabase に保存され、どの端末からでも同じデータを見られます。</p><p>だれかといっしょに使うときは、上の<b>人数</b>を増やしてから、下の<b>招待コード</b>を伝えてください。</p>')
+   :tr('<p>記録は Supabase に保存され、{0}の画面に自動で反映されます。</p><p>ほかの人は、このページを開いて自分のメールアドレスで<b>新規登録</b>し、下の<b>招待コード</b>で参加してください。この家計簿に参加できるのは{1}人までです（上の<b>人数</b>で変えられます）。</p>',grp('ふたり','みんな'),n))
+  :mode==='local'?(CONF_OK?tr('<p>いまは<b>この端末のブラウザだけ</b>に保存しています。</p>'):tr('<p>いまは<b>この端末のブラウザだけ</b>に保存しています。ほかの人と共有するには、index.html の <b>RANTERU_CONFIG</b> に Supabase の Project URL と anon key を入れてください（README を参照）。</p>'))
+  :tr('<p>接続中…</p>');
  if(h!==shareHtml){shareHtml=h;$('#shareHelp').innerHTML=h}
  renderAcct();
 }
@@ -1450,11 +1645,12 @@ function renderShareHelp(){
 /* render */
 let lastKey='';
 function renderAll(){
+ if(/共有中|クラウドに保存中/.test(lastSync[0])&&lastSync[0]!==liveText())setSync(liveText(),'');
  for(const b of $$('.mlabel'))b.textContent=mLabel(cur);
  for(const i of $$('.mpick'))i.value=cur;
- const key=JSON.stringify(S.cfg||{})+me;
+ const key=JSON.stringify(S.cfg||{})+me+LANG;
  if(key!==lastKey){lastKey=key;renderPayer();renderMethods();renderChips();if(view==='settings')fillSettings(false)}
- fillXCat();renderCal();renderGraph();renderShareHelp();renderModeSel();renderYr();
+ fillXCat();renderCal();renderGraph();renderShareHelp();renderModeSel();renderYr();renderBShow();
  const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest('#v-budget .bedit')))renderBudget();
 }
 function startPrefs(){
@@ -1471,11 +1667,28 @@ function applyPrefs(){
  applyZoom(pget(ZK)||100,false);
  try{const d=JSON.parse(pget(DK)||'null')||{};applyDock(d.y??14,d.x??14,false,d.e??0)}catch(e){}
  const t=pget(TK);if(t==='light'||t==='dark')setTheme(t,false);
- const bm=pget('ranteru-budmode');if(BMODES.includes(bm))bMode=bm;
- const sm=pget('ranteru-savmode');if(SMODES.includes(sm))yrMode=sm;
+ const bm=pget('ranteru-budmode');if(bm==='shared'||KEYS.includes(bm))bMode=bm;
+ const sm=pget('ranteru-savmode');if(sm==='all'||sm==='shared'||KEYS.includes(sm))yrMode=sm;
+ const lg=pget('ranteru-lang');if((lg==='en'||lg==='ja')&&lg!==LANG)setLang(lg,false);
  if(!editId&&!$('#amount').value){fPayer=myLetter()||lastPayer()||fPayer;renderPayer()}
  renderAll();
 }
+/* switch language: static text, then everything drawn by the script */
+function setLang(l,save){
+ if(l!=='en'&&l!=='ja')return;
+ const ch=l!==LANG;LANG=l;
+ try{localStorage.setItem('ranteru-lang',l)}catch(e){}
+ if(save)pset('ranteru-lang',l);
+ if(!ch){applyStatic();return}
+ applyStatic();
+ setGMode(gMode,true);syncTheme();setSync(lastSync[0],lastSync[1]);
+ $('#saveBtn').textContent=tr(editId?'変更を保存':'保存');
+ fxUpdate();applyKind();lastKey='';shareHtml='';
+ renderAll();
+ if(view==='settings'&&draft){syncDraft();drawSettings()}
+ renderAcct();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){e.preventDefault();setLang(b.dataset.lang,true)}});
 /* ===================== Supabase: login, household, shared data ===================== */
 const CONF=window.RANTERU_CONFIG||{};
 const CONF_OK=!!(CONF.SUPABASE_URL&&CONF.SUPABASE_ANON_KEY&&/^https:\/\/\S+$/.test(String(CONF.SUPABASE_URL).trim()));
@@ -1540,7 +1753,7 @@ function mkDb(client,hid,uid){
   })();
   return loading;
  }
- function setLive(on){liveOn=on;if(!loaded)return;setSync(on?'ふたりで共有中・自動で同期します':'自動同期が止まっています（開き直すと最新になります）',on?'':'warn')}
+ function setLive(on){liveOn=on;if(!loaded)return;setSync(on?liveText():'自動同期が止まっています（開き直すと最新になります）',on?'':'warn')}
  function listen(){
   chan=client.channel('ranteru-'+hid)
    .on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'household_id=eq.'+hid},p=>{
@@ -1553,6 +1766,7 @@ function mkDb(client,hid,uid){
    });
  }
  const refresh=()=>{if(loaded&&Date.now()-lastLoad>3000)reload().catch(()=>setSync('最新のデータを読み込めませんでした','warn'))};
+ const liveNow=()=>liveOn;
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
  window.addEventListener('online',refresh);
  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
@@ -1611,6 +1825,7 @@ function mkDb(client,hid,uid){
  };
 }
 
+const liveText=()=>cnt()===1?'クラウドに保存中・自動で同期します':cnt()===2?'ふたりで共有中・自動で同期します':'みんなで共有中・自動で同期します';
 /* download for 「CSVで書き出す」 */
 const fileSaver={async save({filename,data}){
  const b=new Blob([data],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
@@ -1622,17 +1837,17 @@ const fileSaver={async save({filename,data}){
 const gate={
  show(w){$('#gate').hidden=false;document.documentElement.classList.add('gated');for(const el of $$('#gate [data-g]'))el.hidden=el.dataset.g!==w},
  hide(){$('#gate').hidden=true;document.documentElement.classList.remove('gated')},
- msg(text,canOut){$('#gMsg').textContent=text;$('#gMsgOut').hidden=!canOut;gate.show('msg')}
+ msg(text,canOut){$('#gMsg').textContent=tr(text);$('#gMsgOut').hidden=!canOut;gate.show('msg')}
 };
 let gMode='in';
-function setGMode(m){
+function setGMode(m,keepNote){
  gMode=m;
  for(const b of $$('#gTabs button'))b.setAttribute('aria-pressed',String(b.dataset.t===m));
- $('#gGo').textContent=m==='up'?'登録する':'ログイン';
+ $('#gGo').textContent=tr(m==='up'?'登録する':'ログイン');
  $('#gPass').setAttribute('autocomplete',m==='up'?'new-password':'current-password');
- $('#gForgot').hidden=m==='up';$('#gNote').textContent='';$('#gNote').className='note';
+ $('#gForgot').hidden=m==='up';if(!keepNote){$('#gNote').textContent='';$('#gNote').className='note'}
 }
-const gNote=(t,err)=>{const n=$('#gNote');n.textContent=t;n.className=err?'note err':'note'};
+const gNote=(t,err)=>{const n=$('#gNote');n.textContent=tr(t);n.className=err?'note err':'note'};
 const errCode=e=>String(e&&(e.code||e.error_code||'')||'');
 const errMsg=e=>String(e&&(e.message||e.error_description||'')||'');
 function authError(e){
@@ -1680,19 +1895,26 @@ $('#gForgot').onclick=async()=>{
 $('#gReset').addEventListener('submit',async e=>{
  e.preventDefault();
  const p=$('#gNewPass').value,n=$('#rNote');
- if(p.length<6){n.textContent='6文字以上にしてください';n.className='note err';return}
+ if(p.length<6){n.textContent=tr('6文字以上にしてください');n.className='note err';return}
  try{const {data,error}=await sb.auth.updateUser({password:p});if(error)throw error;$('#gNewPass').value='';recovering=false;n.textContent='';toast('パスワードを変更しました');await afterLogin(data.user)}
- catch(x){n.textContent=authError(x);n.className='note err'}
+ catch(x){n.textContent=tr(authError(x));n.className='note err'}
 });
 const fmtCode=c=>{c=String(c||'');return c.length===8?c.slice(0,4)+'-'+c.slice(4):c};
-const hhNote=(t,err)=>{const n=$('#hhNote');n.textContent=t;n.className=err?'note err':'note'};
+const hhNote=(t,err,...a)=>{const n=$('#hhNote');n.textContent=tr(t,...a);n.className=err?'note err':'note'};
 function hhError(e){
  const h=String(e&&e.hint||''),m=errMsg(e);
  if(h==='bad_code'||/not found/.test(m))return '招待コードが見つかりません。もう一度確認してください';
- if(h==='full'||/full/.test(m))return 'この家計簿にはもうふたり参加しています';
+ if(h==='full'||/full/.test(m))return 'この家計簿はもう満員です。参加している人に 設定 › 人数 を増やしてもらってください';
  if(h==='already_member'||/already in a household/.test(m))return 'すでに家計簿に参加しています。開き直してください';
  if(/function .* does not exist|could not find the function/i.test(m))return 'Supabase に schema.sql がまだ入っていないようです（README を参照）';
  return '保存できませんでした。通信を確認してもう一度お試しください';
+}
+function sizeError(e){
+ const h=String(e&&e.hint||''),m=errMsg(e);
+ if(/function .* does not exist|could not find the function/i.test(m)||errCode(e)==='PGRST202')return 'Supabase に migration.sql をまだ入れていないようです。README の「更新のしかた」を見てください';
+ if(h==='too_many'||/too many/.test(m))return 'すでに参加している人数より少なくはできません';
+ if(!navigator.onLine)return 'オフラインです。通信を確認してください';
+ return '人数を保存できませんでした。もう一度お試しください';
 }
 $('#hhNew').onclick=async()=>{
  const b=$('#hhNew');b.disabled=true;hhNote('作っています…');
@@ -1734,7 +1956,7 @@ async function afterLogin(user){
 }
 async function enterHousehold(hid,code,members){
  try{localStorage.setItem('ranteru-hh-'+me,hid)}catch(e){}
- hh={id:hid,code:code||'',members:members||0};
+ hh={id:hid,code:code||'',members:members||0,max:0};
  gate.hide();
  if(!started)startCloud();
  loadHHInfo();
@@ -1742,11 +1964,14 @@ async function enterHousehold(hid,code,members){
 async function loadHHInfo(){
  if(!hh)return;
  try{
-  const [a,b]=await Promise.all([
-   sb.from('households').select('invite_code').eq('id',hh.id).maybeSingle(),
+  let [a,b]=await Promise.all([
+   sb.from('households').select('invite_code,max_members').eq('id',hh.id).maybeSingle(),
    sb.from('household_members').select('user_id',{count:'exact',head:true}).eq('household_id',hh.id)
   ]);
+  /* before migration.sql the max_members column is missing */
+  if(a.error)a=await sb.from('households').select('invite_code').eq('id',hh.id).maybeSingle();
   if(a.data&&a.data.invite_code)hh.code=a.data.invite_code;
+  if(a.data&&Number(a.data.max_members))hh.max=Number(a.data.max_members);
   if(typeof b.count==='number')hh.members=b.count;
  }catch(e){}
  renderAcct();
@@ -1757,7 +1982,8 @@ function renderAcct(){
  if(!on)return;
  $('#acEmail').textContent=authUser.email||'';
  $('#acCode').textContent=fmtCode(hh&&hh.code)||'—';
- $('#acMem').textContent=hh&&hh.members>=2?'ふたりとも参加しています。':'もうひとりの参加を待っています。招待コードを伝えてください。';
+ const n=cnt(),m=hh&&hh.members||0;
+ $('#acMem').textContent=n===1?tr('ひとりで使っています。人数を増やすと、招待コードでほかの人も参加できます。'):m>=n?(n===2?tr('ふたりとも参加しています。'):tr('{0}人全員が参加しています。',n)):n===2?tr('もうひとりの参加を待っています。招待コードを伝えてください。'):m?tr('{0}人中{1}人が参加しています。招待コードを伝えてください。',n,m):tr('ほかの人の参加を待っています。招待コードを伝えてください。');
 }
 function startCloud(){
  started=true;
@@ -1808,23 +2034,23 @@ $('#impFile').addEventListener('change',async e=>{
  if(!f)return;
  try{
   const r=parseImport(await f.text(),cfg().names,me);
-  if(r.bad){note.textContent='Ranteru のCSVではないようです（「種別」「日付」「金額」の列が必要です）';note.className='note err';return}
-  if(!r.rows.length){note.textContent='取り込める記録が見つかりませんでした';note.className='note err';return}
+  if(r.bad){note.textContent=tr('Ranteru のCSVではないようです（「種別」「日付」「金額」の列が必要です）');note.className='note err';return}
+  if(!r.rows.length){note.textContent=tr('取り込める記録が見つかりませんでした');note.className='note err';return}
   impRows=r.rows;
-  note.textContent=`${r.rows.length}件を取り込めます`+(r.skipped?`（読めなかった行 ${r.skipped}件）`:'')+(r.unknown.length?`。名前「${r.unknown.join('、')}」は ${N('A')} の記録として取り込みます`:'')+'。';
+  note.textContent=tr('{0}件を取り込めます',r.rows.length)+(r.skipped?tr('（読めなかった行 {0}件）',r.skipped):'')+(r.unknown.length?tr('。名前「{0}」は {1} の記録として取り込みます',r.unknown.join(LANG==='en'?', ':'、'),N('A')):'')+tr('。');
   $('#impGo').disabled=false;
- }catch(x){note.textContent='ファイルを読めませんでした';note.className='note err'}
+ }catch(x){note.textContent=tr('ファイルを読めませんでした');note.className='note err'}
 });
 $('#impGo').onclick=async()=>{
  if(!impRows)return;
  if(mode==='loading'){toast('まだ接続中です。少し待ってからもう一度お試しください');return}
  if(readOnly){toast('このページに保存する権限がありません');return}
- const btn=$('#impGo'),note=$('#impNote'),n=impRows.length;btn.disabled=true;note.textContent='取り込んでいます…';
+ const btn=$('#impGo'),note=$('#impNote'),n=impRows.length;btn.disabled=true;note.textContent=tr('取り込んでいます…');
  try{
   if(db)await db.writeMany('tx',impRows.map(r=>({id:r.id,data:r.data})));
   else{for(const r of impRows)S.tx.set(r.id,{...r.data,id:r.id});saveLocal();renderAll()}
-  impRows=null;$('#impFile').value='';note.textContent=n+'件を取り込みました。';toast(n+'件を取り込みました');
- }catch(x){fail(x);note.textContent='取り込めませんでした';btn.disabled=false}
+  impRows=null;$('#impFile').value='';note.textContent=tr('{0}件を取り込みました。',n);toast('{0}件を取り込みました',n);
+ }catch(x){fail(x);note.textContent=tr('取り込めませんでした');btn.disabled=false}
 };
 $('#xFrom').value=cur+'-01';$('#xTo').value=lastDay(cur);
 prepNew(true);
